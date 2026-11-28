@@ -28,6 +28,7 @@ export function resolvePerfumeBack(from: string | null): { href: string; label: 
   }
 
   if (path === "/" || path === "home") return { href: "/", label: "خانه" };
+  if (path === "/price" || path.startsWith("/price/")) return { href: path.split("?")[0] || "/price", label: "قیمت" };
   if (path === "/results" || path === "results") return fallback;
   if (path === "/shelf" || path === "shelf") return { href: "/shelf", label: "سنتیای من" };
   if (path === "/brands" || path === "brands") return { href: "/brands", label: "برندها" };

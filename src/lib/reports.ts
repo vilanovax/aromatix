@@ -1,5 +1,8 @@
 export const REPORT_TOPICS = [
   { id: "price", label: "قیمت" },
+  { id: "wrong_price", label: "قیمت غلط" },
+  { id: "out_of_stock", label: "ناموجود" },
+  { id: "wrong_match", label: "تطبیق غلط کالا" },
   { id: "identity", label: "نام یا برند" },
   { id: "scent", label: "هرم و نت‌ها" },
   { id: "shop", label: "فروشگاه" },

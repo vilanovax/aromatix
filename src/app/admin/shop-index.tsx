@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { setShopActive } from "@/app/admin/actions";
 import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SearchInput } from "@/components/ui/search-input";
 import { Switch } from "@/components/ui/switch";
-import { faNum } from "@/lib/format";
+import { cn, faNum } from "@/lib/format";
 
 export type ShopRow = {
   slug: string;
@@ -20,18 +21,50 @@ export type ShopRow = {
   offerCount: number;
 };
 
-export function ShopIndex({ rows }: { rows: ShopRow[] }) {
+export function ShopIndex({
+  rows,
+  query = "",
+  page = 1,
+  pages = 1,
+  filteredCount,
+}: {
+  rows: ShopRow[];
+  query?: string;
+  page?: number;
+  pages?: number;
+  filteredCount: number;
+}) {
   const router = useRouter();
-  const [query, setQuery] = useState("");
+  const [navPending, startTransition] = useTransition();
+  const [draftQuery, setDraftQuery] = useState(query);
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const visible = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    const filtered = needle
-      ? rows.filter((row) => [row.nameFa, row.nameEn, row.slug, row.city].some((value) => value.toLowerCase().includes(needle)))
-      : rows;
-    return [...filtered].sort((a, b) => a.nameFa.localeCompare(b.nameFa, "fa"));
-  }, [query, rows]);
+
+  useEffect(() => {
+    if (navPending) return;
+    setDraftQuery(query);
+  }, [query, navPending]);
+
+  useEffect(() => {
+    if (draftQuery === query) return;
+    const handle = window.setTimeout(() => {
+      navigate({ q: draftQuery, page: 1 });
+    }, 250);
+    return () => window.clearTimeout(handle);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draftQuery, query]);
+
+  function navigate(next: { q?: string; page?: number }) {
+    const params = new URLSearchParams();
+    const nextQuery = next.q ?? draftQuery;
+    const nextPage = next.page ?? page;
+    if (nextQuery.trim()) params.set("q", nextQuery.trim());
+    if (nextPage > 1) params.set("page", String(nextPage));
+    const href = params.size > 0 ? `/admin/shops?${params.toString()}` : "/admin/shops";
+    startTransition(() => {
+      router.replace(href, { scroll: false });
+    });
+  }
 
   async function toggle(row: ShopRow) {
     const next = !row.active;
@@ -48,18 +81,19 @@ export function ShopIndex({ rows }: { rows: ShopRow[] }) {
   }
 
   return (
-    <div className="mt-5">
-      <SearchInput value={query} onChange={setQuery} placeholder="نام یا شهر" aria-label="جستجو در فروشگاه‌ها" />
+    <div className={cn("mt-5", navPending && "opacity-80")}>
+      <SearchInput value={draftQuery} onChange={setDraftQuery} placeholder="نام یا شهر" aria-label="جستجو در فروشگاه‌ها" />
+      {query.trim() ? <p className="mt-2 text-label text-muted-foreground">{faNum(filteredCount)} نتیجه</p> : null}
       {error ? (
         <Alert variant="destructive" className="mt-3">
           {error}
         </Alert>
       ) : null}
-      {visible.length === 0 ? (
+      {filteredCount === 0 ? (
         <EmptyState className="mt-4" title="با این عبارت فروشگاهی نیست" />
       ) : (
         <ul className="mt-3 grid gap-2">
-          {visible.map((row) => (
+          {rows.map((row) => (
             <li key={row.slug} className="flex items-stretch gap-2 rounded-surface border border-border bg-card">
               <Link href={`/admin/shops/${row.slug}`} className="min-w-0 flex-1 px-3.5 py-3 hover:bg-accent">
                 <span className="flex min-w-0 items-baseline gap-2">
@@ -96,6 +130,25 @@ export function ShopIndex({ rows }: { rows: ShopRow[] }) {
           ))}
         </ul>
       )}
+      {pages > 1 ? (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-label text-muted-foreground">
+            صفحه {faNum(page)} از {faNum(pages)}
+          </p>
+          <div className="flex gap-2">
+            {page > 1 ? (
+              <Button type="button" variant="outline" size="md" onClick={() => navigate({ page: page - 1 })}>
+                قبلی
+              </Button>
+            ) : null}
+            {page < pages ? (
+              <Button type="button" variant="outline" size="md" onClick={() => navigate({ page: page + 1 })}>
+                بعدی
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

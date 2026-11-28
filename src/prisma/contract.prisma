@@ -8,17 +8,65 @@ enum UserRole {
 
 enum ReportTopic {
   @@type("pg/text@1")
-  price    = "price"
-  identity = "identity"
-  scent    = "scent"
-  shop     = "shop"
-  other    = "other"
+  price         = "price"
+  identity      = "identity"
+  scent         = "scent"
+  shop          = "shop"
+  out_of_stock  = "out_of_stock"
+  wrong_price   = "wrong_price"
+  wrong_match   = "wrong_match"
+  other         = "other"
 }
 
 enum ReportStatus {
   @@type("pg/text@1")
   open      = "open"
   fixed     = "fixed"
+  dismissed = "dismissed"
+}
+
+enum ShopKind {
+  @@type("pg/text@1")
+  online    = "online"
+  instagram = "instagram"
+  blogger   = "blogger"
+  decant    = "decant"
+}
+
+enum IngestChannel {
+  @@type("pg/text@1")
+  bot    = "bot"
+  panel  = "panel"
+  manual = "manual"
+}
+
+enum OfferCondition {
+  @@type("pg/text@1")
+  sealed = "sealed"
+  tester = "tester"
+  decant = "decant"
+  sample = "sample"
+}
+
+enum OfferStockState {
+  @@type("pg/text@1")
+  in_stock     = "in_stock"
+  out_of_stock = "out_of_stock"
+  unknown      = "unknown"
+}
+
+enum OfferSource {
+  @@type("pg/text@1")
+  bot    = "bot"
+  panel  = "panel"
+  admin  = "admin"
+  report = "report"
+}
+
+enum MatchQueueStatus {
+  @@type("pg/text@1")
+  open     = "open"
+  resolved = "resolved"
   dismissed = "dismissed"
 }
 
@@ -36,6 +84,8 @@ namespace aroma {
     sessions     Session[]
     perfumes     UserPerfume[]
     reports      CatalogReport[]
+    ownedShops   CatalogShop[]     @relation("ShopOwner")
+    priceAlerts  PriceAlert[]
   }
 
   model Session {
@@ -87,16 +137,27 @@ namespace aroma {
   }
 
   model CatalogShop {
-    slug        String  @id
-    nameFa      String
-    nameEn      String
-    description String  @default("")
-    website     String  @default("")
-    instagram   String  @default("")
-    telegram    String  @default("")
-    phone       String  @default("")
-    city        String  @default("")
-    active      Boolean @default(true)
+    slug          String        @id
+    nameFa        String
+    nameEn        String
+    description   String        @default("")
+    website       String        @default("")
+    instagram     String        @default("")
+    telegram      String        @default("")
+    phone         String        @default("")
+    city          String        @default("")
+    active        Boolean       @default(true)
+    kind          ShopKind      @default(online)
+    ingestChannel IngestChannel @default(manual)
+    ownerUserId   Int?
+    owner         User?         @relation("ShopOwner", fields: [ownerUserId], references: [id], onDelete: SetNull)
+    offers        CatalogOffer[]
+    apiKeys       SellerApiKey[]
+    ingestLogs    OfferIngestLog[]
+    matchRows     OfferMatchQueue[]
+
+    @@index([ownerUserId])
+    @@index([kind])
   }
 
   model CatalogPerfume {
@@ -107,8 +168,104 @@ namespace aroma {
     brand     CatalogBrand      @relation(fields: [brandSlug], references: [slug], onDelete: Restrict)
     document  String
     updatedAt TimestamptzString @default(now())
+    variants  CatalogVariant[]
 
     @@index([brandSlug])
+  }
+
+  model CatalogVariant {
+    id            Int            @id @default(autoincrement())
+    perfumeSlug   String
+    perfume       CatalogPerfume @relation(fields: [perfumeSlug], references: [slug], onDelete: Cascade)
+    concentration String         @default("")
+    volumeMl      Int
+    condition     OfferCondition @default(sealed)
+    fillMl        Int            @default(0)
+    skuKey        String         @unique
+    offers        CatalogOffer[]
+    alerts        PriceAlert[]
+
+    @@unique([perfumeSlug, concentration, volumeMl, condition, fillMl])
+    @@index([perfumeSlug])
+  }
+
+  model CatalogOffer {
+    id         Int             @id @default(autoincrement())
+    sellerSlug String
+    seller     CatalogShop     @relation(fields: [sellerSlug], references: [slug], onDelete: Cascade)
+    variantId  Int
+    variant    CatalogVariant  @relation(fields: [variantId], references: [id], onDelete: Cascade)
+    price      Int
+    stock      OfferStockState @default(unknown)
+    href       String          @default("")
+    checkedAt  TimestamptzString @default(now())
+    source     OfferSource     @default(admin)
+    active     Boolean         @default(true)
+    sponsored  Boolean         @default(false)
+
+    @@unique([sellerSlug, variantId])
+    @@index([variantId])
+    @@index([sellerSlug, active])
+    @@index([checkedAt])
+  }
+
+  model SellerApiKey {
+    id         Int                @id @default(autoincrement())
+    sellerSlug String
+    seller     CatalogShop        @relation(fields: [sellerSlug], references: [slug], onDelete: Cascade)
+    tokenHash  String             @unique
+    label      String             @default("")
+    createdAt  TimestamptzString  @default(now())
+    revokedAt  TimestamptzString?
+
+    @@index([sellerSlug])
+  }
+
+  model OfferMatchQueue {
+    id         Int              @id @default(autoincrement())
+    sellerSlug String
+    seller     CatalogShop      @relation(fields: [sellerSlug], references: [slug], onDelete: Cascade)
+    rawPerfume String
+    rawPayload String
+    reason     String           @default("")
+    status     MatchQueueStatus @default(open)
+    createdAt  TimestamptzString @default(now())
+    resolvedAt TimestamptzString?
+
+    @@index([status, createdAt])
+    @@index([sellerSlug])
+  }
+
+  model OfferIngestLog {
+    id         Int               @id @default(autoincrement())
+    sellerSlug String
+    seller     CatalogShop       @relation(fields: [sellerSlug], references: [slug], onDelete: Cascade)
+    mode       String
+    source     OfferSource       @default(bot)
+    applied    Int               @default(0)
+    unchanged  Int               @default(0)
+    unmatched  Int               @default(0)
+    held       Int               @default(0)
+    skipped    Int               @default(0)
+    detail     String            @default("")
+    createdAt  TimestamptzString @default(now())
+
+    @@index([sellerSlug, createdAt])
+    @@index([createdAt])
+  }
+
+  model PriceAlert {
+    id        Int               @id @default(autoincrement())
+    userId    Int
+    user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+    variantId Int
+    variant   CatalogVariant    @relation(fields: [variantId], references: [id], onDelete: Cascade)
+    maxPrice  Int
+    active    Boolean           @default(true)
+    createdAt TimestamptzString @default(now())
+
+    @@unique([userId, variantId])
+    @@index([variantId, active])
   }
 
   model LearnArticle {
@@ -146,10 +303,13 @@ namespace aroma {
     userId      Int?
     user        User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
     adminNote   String            @default("")
+    offerId     Int?
+    variantId   Int?
     createdAt   TimestamptzString @default(now())
     resolvedAt  TimestamptzString?
 
     @@index([status, createdAt])
     @@index([perfumeSlug])
+    @@index([offerId])
   }
 }

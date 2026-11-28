@@ -1,0 +1,1865 @@
+[
+  {
+    "id": "dropCheckConstraint.CatalogReport.CatalogReport_topic_check_14ecc761",
+    "label": "Drop check constraint \"CatalogReport_topic_check_14ecc761\" on \"CatalogReport\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "checkConstraint",
+        "name": "CatalogReport_topic_check_14ecc761",
+        "table": "CatalogReport"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"CatalogReport_topic_check_14ecc761\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CatalogReport_topic_check_14ecc761",
+          "aroma",
+          "\"aroma\".\"CatalogReport\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"CatalogReport_topic_check_14ecc761\"",
+        "sql": "ALTER TABLE \"aroma\".\"CatalogReport\" DROP CONSTRAINT \"CatalogReport_topic_check_14ecc761\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"CatalogReport_topic_check_14ecc761\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CatalogReport_topic_check_14ecc761",
+          "aroma",
+          "\"aroma\".\"CatalogReport\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.CatalogOffer",
+    "label": "Create table \"CatalogOffer\"",
+    "summary": "Creates table \"CatalogOffer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "table",
+        "name": "CatalogOffer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"CatalogOffer\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"CatalogOffer\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"CatalogOffer\"",
+        "sql": "CREATE TABLE \"aroma\".\"CatalogOffer\" (\n  \"active\" bool DEFAULT true NOT NULL,\n  \"checkedAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"href\" text DEFAULT '' NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"price\" int4 NOT NULL,\n  \"sellerSlug\" text NOT NULL,\n  \"source\" text DEFAULT 'admin' NOT NULL,\n  \"sponsored\" bool DEFAULT false NOT NULL,\n  \"stock\" text DEFAULT 'unknown' NOT NULL,\n  \"variantId\" int4 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"CatalogOffer_source_check_c293eee4\" CHECK (\"source\" IN ('bot', 'panel', 'admin', 'report')),\n  CONSTRAINT \"CatalogOffer_stock_check_64ab9cf5\" CHECK (\"stock\" IN ('in_stock', 'out_of_stock', 'unknown'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"CatalogOffer\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"CatalogOffer\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.CatalogVariant",
+    "label": "Create table \"CatalogVariant\"",
+    "summary": "Creates table \"CatalogVariant\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "table",
+        "name": "CatalogVariant"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"CatalogVariant\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"CatalogVariant\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"CatalogVariant\"",
+        "sql": "CREATE TABLE \"aroma\".\"CatalogVariant\" (\n  \"concentration\" text DEFAULT '' NOT NULL,\n  \"condition\" text DEFAULT 'sealed' NOT NULL,\n  \"fillMl\" int4 DEFAULT 0 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"perfumeSlug\" text NOT NULL,\n  \"skuKey\" text NOT NULL,\n  \"volumeMl\" int4 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"CatalogVariant_condition_check_f5096fe5\" CHECK (\"condition\" IN ('sealed', 'tester', 'decant', 'sample'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"CatalogVariant\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"CatalogVariant\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.OfferIngestLog",
+    "label": "Create table \"OfferIngestLog\"",
+    "summary": "Creates table \"OfferIngestLog\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "table",
+        "name": "OfferIngestLog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"OfferIngestLog\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"OfferIngestLog\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"OfferIngestLog\"",
+        "sql": "CREATE TABLE \"aroma\".\"OfferIngestLog\" (\n  \"applied\" int4 DEFAULT 0 NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"detail\" text DEFAULT '' NOT NULL,\n  \"held\" int4 DEFAULT 0 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"mode\" text NOT NULL,\n  \"sellerSlug\" text NOT NULL,\n  \"skipped\" int4 DEFAULT 0 NOT NULL,\n  \"source\" text DEFAULT 'bot' NOT NULL,\n  \"unchanged\" int4 DEFAULT 0 NOT NULL,\n  \"unmatched\" int4 DEFAULT 0 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"OfferIngestLog_source_check_c293eee4\" CHECK (\"source\" IN ('bot', 'panel', 'admin', 'report'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"OfferIngestLog\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"OfferIngestLog\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.OfferMatchQueue",
+    "label": "Create table \"OfferMatchQueue\"",
+    "summary": "Creates table \"OfferMatchQueue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "table",
+        "name": "OfferMatchQueue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"OfferMatchQueue\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"OfferMatchQueue\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"OfferMatchQueue\"",
+        "sql": "CREATE TABLE \"aroma\".\"OfferMatchQueue\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"rawPayload\" text NOT NULL,\n  \"rawPerfume\" text NOT NULL,\n  \"reason\" text DEFAULT '' NOT NULL,\n  \"resolvedAt\" timestamptz,\n  \"sellerSlug\" text NOT NULL,\n  \"status\" text DEFAULT 'open' NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"OfferMatchQueue_status_check_342b8d8d\" CHECK (\"status\" IN ('open', 'resolved', 'dismissed'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"OfferMatchQueue\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"OfferMatchQueue\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.PriceAlert",
+    "label": "Create table \"PriceAlert\"",
+    "summary": "Creates table \"PriceAlert\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "table",
+        "name": "PriceAlert"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PriceAlert\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"PriceAlert\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PriceAlert\"",
+        "sql": "CREATE TABLE \"aroma\".\"PriceAlert\" (\n  \"active\" bool DEFAULT true NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"maxPrice\" int4 NOT NULL,\n  \"userId\" int4 NOT NULL,\n  \"variantId\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PriceAlert\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"PriceAlert\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.SellerApiKey",
+    "label": "Create table \"SellerApiKey\"",
+    "summary": "Creates table \"SellerApiKey\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "table",
+        "name": "SellerApiKey"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SellerApiKey\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"SellerApiKey\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SellerApiKey\"",
+        "sql": "CREATE TABLE \"aroma\".\"SellerApiKey\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"label\" text DEFAULT '' NOT NULL,\n  \"revokedAt\" timestamptz,\n  \"sellerSlug\" text NOT NULL,\n  \"tokenHash\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SellerApiKey\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"SellerApiKey\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.aroma.CatalogReport.offerId",
+    "label": "Add column \"offerId\" to \"CatalogReport\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "column",
+        "name": "offerId",
+        "table": "CatalogReport"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"offerId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "aroma",
+          "CatalogReport",
+          "offerId"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"offerId\"",
+        "sql": "ALTER TABLE \"aroma\".\"CatalogReport\" ADD COLUMN \"offerId\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"offerId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "aroma",
+          "CatalogReport",
+          "offerId"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.aroma.CatalogReport.variantId",
+    "label": "Add column \"variantId\" to \"CatalogReport\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "column",
+        "name": "variantId",
+        "table": "CatalogReport"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"variantId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "aroma",
+          "CatalogReport",
+          "variantId"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"variantId\"",
+        "sql": "ALTER TABLE \"aroma\".\"CatalogReport\" ADD COLUMN \"variantId\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"variantId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "aroma",
+          "CatalogReport",
+          "variantId"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.aroma.CatalogShop.ingestChannel",
+    "label": "Add column \"ingestChannel\" to \"CatalogShop\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "column",
+        "name": "ingestChannel",
+        "table": "CatalogShop"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"ingestChannel\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "aroma",
+          "CatalogShop",
+          "ingestChannel"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"ingestChannel\"",
+        "sql": "ALTER TABLE \"aroma\".\"CatalogShop\" ADD COLUMN \"ingestChannel\" text DEFAULT 'manual' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"ingestChannel\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "aroma",
+          "CatalogShop",
+          "ingestChannel"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.aroma.CatalogShop.kind",
+    "label": "Add column \"kind\" to \"CatalogShop\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "column",
+        "name": "kind",
+        "table": "CatalogShop"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"kind\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "aroma",
+          "CatalogShop",
+          "kind"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"kind\"",
+        "sql": "ALTER TABLE \"aroma\".\"CatalogShop\" ADD COLUMN \"kind\" text DEFAULT 'online' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"kind\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "aroma",
+          "CatalogShop",
+          "kind"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.aroma.CatalogShop.ownerUserId",
+    "label": "Add column \"ownerUserId\" to \"CatalogShop\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "column",
+        "name": "ownerUserId",
+        "table": "CatalogShop"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"ownerUserId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "aroma",
+          "CatalogShop",
+          "ownerUserId"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"ownerUserId\"",
+        "sql": "ALTER TABLE \"aroma\".\"CatalogShop\" ADD COLUMN \"ownerUserId\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"ownerUserId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "aroma",
+          "CatalogShop",
+          "ownerUserId"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.CatalogOffer.CatalogOffer_sellerSlug_variantId_key",
+    "label": "Add unique constraint on \"CatalogOffer\" (sellerSlug, variantId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "unique",
+        "name": "CatalogOffer_sellerSlug_variantId_key",
+        "table": "CatalogOffer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"CatalogOffer_sellerSlug_variantId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CatalogOffer_sellerSlug_variantId_key",
+          "aroma",
+          "\"aroma\".\"CatalogOffer\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"CatalogOffer_sellerSlug_variantId_key\"",
+        "sql": "ALTER TABLE \"aroma\".\"CatalogOffer\" ADD CONSTRAINT \"CatalogOffer_sellerSlug_variantId_key\" UNIQUE (\"sellerSlug\", \"variantId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"CatalogOffer_sellerSlug_variantId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CatalogOffer_sellerSlug_variantId_key",
+          "aroma",
+          "\"aroma\".\"CatalogOffer\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.CatalogReport.CatalogReport_topic_check_52bbd964",
+    "label": "Add check constraint \"CatalogReport_topic_check_52bbd964\" on \"CatalogReport\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "checkConstraint",
+        "name": "CatalogReport_topic_check_52bbd964",
+        "table": "CatalogReport"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"CatalogReport_topic_check_52bbd964\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CatalogReport_topic_check_52bbd964",
+          "aroma",
+          "\"aroma\".\"CatalogReport\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"CatalogReport_topic_check_52bbd964\"",
+        "sql": "ALTER TABLE \"aroma\".\"CatalogReport\" ADD CONSTRAINT \"CatalogReport_topic_check_52bbd964\" CHECK (\"topic\" IN ('price', 'identity', 'scent', 'shop', 'out_of_stock', 'wrong_price', 'wrong_match', 'other'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"CatalogReport_topic_check_52bbd964\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CatalogReport_topic_check_52bbd964",
+          "aroma",
+          "\"aroma\".\"CatalogReport\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.CatalogShop.CatalogShop_ingestChannel_check_666bd782",
+    "label": "Add check constraint \"CatalogShop_ingestChannel_check_666bd782\" on \"CatalogShop\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "checkConstraint",
+        "name": "CatalogShop_ingestChannel_check_666bd782",
+        "table": "CatalogShop"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"CatalogShop_ingestChannel_check_666bd782\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CatalogShop_ingestChannel_check_666bd782",
+          "aroma",
+          "\"aroma\".\"CatalogShop\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"CatalogShop_ingestChannel_check_666bd782\"",
+        "sql": "ALTER TABLE \"aroma\".\"CatalogShop\" ADD CONSTRAINT \"CatalogShop_ingestChannel_check_666bd782\" CHECK (\"ingestChannel\" IN ('bot', 'panel', 'manual'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"CatalogShop_ingestChannel_check_666bd782\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CatalogShop_ingestChannel_check_666bd782",
+          "aroma",
+          "\"aroma\".\"CatalogShop\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.CatalogShop.CatalogShop_kind_check_798318b1",
+    "label": "Add check constraint \"CatalogShop_kind_check_798318b1\" on \"CatalogShop\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "checkConstraint",
+        "name": "CatalogShop_kind_check_798318b1",
+        "table": "CatalogShop"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"CatalogShop_kind_check_798318b1\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CatalogShop_kind_check_798318b1",
+          "aroma",
+          "\"aroma\".\"CatalogShop\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"CatalogShop_kind_check_798318b1\"",
+        "sql": "ALTER TABLE \"aroma\".\"CatalogShop\" ADD CONSTRAINT \"CatalogShop_kind_check_798318b1\" CHECK (\"kind\" IN ('online', 'instagram', 'blogger', 'decant'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"CatalogShop_kind_check_798318b1\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CatalogShop_kind_check_798318b1",
+          "aroma",
+          "\"aroma\".\"CatalogShop\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.CatalogVariant.CatalogVariant_skuKey_key",
+    "label": "Add unique constraint on \"CatalogVariant\" (skuKey)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "unique",
+        "name": "CatalogVariant_skuKey_key",
+        "table": "CatalogVariant"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"CatalogVariant_skuKey_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CatalogVariant_skuKey_key",
+          "aroma",
+          "\"aroma\".\"CatalogVariant\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"CatalogVariant_skuKey_key\"",
+        "sql": "ALTER TABLE \"aroma\".\"CatalogVariant\" ADD CONSTRAINT \"CatalogVariant_skuKey_key\" UNIQUE (\"skuKey\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"CatalogVariant_skuKey_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CatalogVariant_skuKey_key",
+          "aroma",
+          "\"aroma\".\"CatalogVariant\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.CatalogVariant.CatalogVariant_perfumeSlug_concentration_volumeMl_condition_fil",
+    "label": "Add unique constraint on \"CatalogVariant\" (perfumeSlug, concentration, volumeMl, condition, fillMl)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "unique",
+        "name": "CatalogVariant_perfumeSlug_concentration_volumeMl_condition_fil",
+        "table": "CatalogVariant"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"CatalogVariant_perfumeSlug_concentration_volumeMl_condition_fil\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CatalogVariant_perfumeSlug_concentration_volumeMl_condition_fil",
+          "aroma",
+          "\"aroma\".\"CatalogVariant\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"CatalogVariant_perfumeSlug_concentration_volumeMl_condition_fil\"",
+        "sql": "ALTER TABLE \"aroma\".\"CatalogVariant\" ADD CONSTRAINT \"CatalogVariant_perfumeSlug_concentration_volumeMl_condition_fil\" UNIQUE (\"perfumeSlug\", \"concentration\", \"volumeMl\", \"condition\", \"fillMl\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"CatalogVariant_perfumeSlug_concentration_volumeMl_condition_fil\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CatalogVariant_perfumeSlug_concentration_volumeMl_condition_fil",
+          "aroma",
+          "\"aroma\".\"CatalogVariant\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.PriceAlert.PriceAlert_userId_variantId_key",
+    "label": "Add unique constraint on \"PriceAlert\" (userId, variantId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "unique",
+        "name": "PriceAlert_userId_variantId_key",
+        "table": "PriceAlert"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"PriceAlert_userId_variantId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PriceAlert_userId_variantId_key",
+          "aroma",
+          "\"aroma\".\"PriceAlert\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"PriceAlert_userId_variantId_key\"",
+        "sql": "ALTER TABLE \"aroma\".\"PriceAlert\" ADD CONSTRAINT \"PriceAlert_userId_variantId_key\" UNIQUE (\"userId\", \"variantId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"PriceAlert_userId_variantId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PriceAlert_userId_variantId_key",
+          "aroma",
+          "\"aroma\".\"PriceAlert\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.SellerApiKey.SellerApiKey_tokenHash_key",
+    "label": "Add unique constraint on \"SellerApiKey\" (tokenHash)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "unique",
+        "name": "SellerApiKey_tokenHash_key",
+        "table": "SellerApiKey"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"SellerApiKey_tokenHash_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SellerApiKey_tokenHash_key",
+          "aroma",
+          "\"aroma\".\"SellerApiKey\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"SellerApiKey_tokenHash_key\"",
+        "sql": "ALTER TABLE \"aroma\".\"SellerApiKey\" ADD CONSTRAINT \"SellerApiKey_tokenHash_key\" UNIQUE (\"tokenHash\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"SellerApiKey_tokenHash_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SellerApiKey_tokenHash_key",
+          "aroma",
+          "\"aroma\".\"SellerApiKey\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CatalogOffer.CatalogOffer_checkedAt_idx_c11795a9",
+    "label": "Create index \"CatalogOffer_checkedAt_idx_c11795a9\" on \"CatalogOffer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "index",
+        "name": "CatalogOffer_checkedAt_idx_c11795a9",
+        "table": "CatalogOffer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CatalogOffer_checkedAt_idx_c11795a9\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"CatalogOffer_checkedAt_idx_c11795a9\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CatalogOffer_checkedAt_idx_c11795a9\"",
+        "sql": "CREATE INDEX \"CatalogOffer_checkedAt_idx_c11795a9\" ON \"aroma\".\"CatalogOffer\" (\"checkedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CatalogOffer_checkedAt_idx_c11795a9\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"CatalogOffer_checkedAt_idx_c11795a9\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CatalogOffer.CatalogOffer_sellerSlug_active_idx_836447d6",
+    "label": "Create index \"CatalogOffer_sellerSlug_active_idx_836447d6\" on \"CatalogOffer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "index",
+        "name": "CatalogOffer_sellerSlug_active_idx_836447d6",
+        "table": "CatalogOffer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CatalogOffer_sellerSlug_active_idx_836447d6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"CatalogOffer_sellerSlug_active_idx_836447d6\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CatalogOffer_sellerSlug_active_idx_836447d6\"",
+        "sql": "CREATE INDEX \"CatalogOffer_sellerSlug_active_idx_836447d6\" ON \"aroma\".\"CatalogOffer\" (\"sellerSlug\", \"active\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CatalogOffer_sellerSlug_active_idx_836447d6\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"CatalogOffer_sellerSlug_active_idx_836447d6\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CatalogOffer.CatalogOffer_sellerSlug_idx_daaa2136",
+    "label": "Create index \"CatalogOffer_sellerSlug_idx_daaa2136\" on \"CatalogOffer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "index",
+        "name": "CatalogOffer_sellerSlug_idx_daaa2136",
+        "table": "CatalogOffer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CatalogOffer_sellerSlug_idx_daaa2136\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"CatalogOffer_sellerSlug_idx_daaa2136\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CatalogOffer_sellerSlug_idx_daaa2136\"",
+        "sql": "CREATE INDEX \"CatalogOffer_sellerSlug_idx_daaa2136\" ON \"aroma\".\"CatalogOffer\" (\"sellerSlug\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CatalogOffer_sellerSlug_idx_daaa2136\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"CatalogOffer_sellerSlug_idx_daaa2136\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CatalogOffer.CatalogOffer_variantId_idx_e16bb45d",
+    "label": "Create index \"CatalogOffer_variantId_idx_e16bb45d\" on \"CatalogOffer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "index",
+        "name": "CatalogOffer_variantId_idx_e16bb45d",
+        "table": "CatalogOffer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CatalogOffer_variantId_idx_e16bb45d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"CatalogOffer_variantId_idx_e16bb45d\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CatalogOffer_variantId_idx_e16bb45d\"",
+        "sql": "CREATE INDEX \"CatalogOffer_variantId_idx_e16bb45d\" ON \"aroma\".\"CatalogOffer\" (\"variantId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CatalogOffer_variantId_idx_e16bb45d\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"CatalogOffer_variantId_idx_e16bb45d\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CatalogReport.CatalogReport_offerId_idx_18de2758",
+    "label": "Create index \"CatalogReport_offerId_idx_18de2758\" on \"CatalogReport\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "index",
+        "name": "CatalogReport_offerId_idx_18de2758",
+        "table": "CatalogReport"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CatalogReport_offerId_idx_18de2758\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"CatalogReport_offerId_idx_18de2758\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CatalogReport_offerId_idx_18de2758\"",
+        "sql": "CREATE INDEX \"CatalogReport_offerId_idx_18de2758\" ON \"aroma\".\"CatalogReport\" (\"offerId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CatalogReport_offerId_idx_18de2758\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"CatalogReport_offerId_idx_18de2758\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CatalogShop.CatalogShop_kind_idx_c9ca668f",
+    "label": "Create index \"CatalogShop_kind_idx_c9ca668f\" on \"CatalogShop\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "index",
+        "name": "CatalogShop_kind_idx_c9ca668f",
+        "table": "CatalogShop"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CatalogShop_kind_idx_c9ca668f\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"CatalogShop_kind_idx_c9ca668f\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CatalogShop_kind_idx_c9ca668f\"",
+        "sql": "CREATE INDEX \"CatalogShop_kind_idx_c9ca668f\" ON \"aroma\".\"CatalogShop\" (\"kind\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CatalogShop_kind_idx_c9ca668f\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"CatalogShop_kind_idx_c9ca668f\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CatalogShop.CatalogShop_ownerUserId_idx_f93ae154",
+    "label": "Create index \"CatalogShop_ownerUserId_idx_f93ae154\" on \"CatalogShop\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "index",
+        "name": "CatalogShop_ownerUserId_idx_f93ae154",
+        "table": "CatalogShop"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CatalogShop_ownerUserId_idx_f93ae154\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"CatalogShop_ownerUserId_idx_f93ae154\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CatalogShop_ownerUserId_idx_f93ae154\"",
+        "sql": "CREATE INDEX \"CatalogShop_ownerUserId_idx_f93ae154\" ON \"aroma\".\"CatalogShop\" (\"ownerUserId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CatalogShop_ownerUserId_idx_f93ae154\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"CatalogShop_ownerUserId_idx_f93ae154\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.CatalogVariant.CatalogVariant_perfumeSlug_idx_cf34a880",
+    "label": "Create index \"CatalogVariant_perfumeSlug_idx_cf34a880\" on \"CatalogVariant\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "index",
+        "name": "CatalogVariant_perfumeSlug_idx_cf34a880",
+        "table": "CatalogVariant"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"CatalogVariant_perfumeSlug_idx_cf34a880\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"CatalogVariant_perfumeSlug_idx_cf34a880\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"CatalogVariant_perfumeSlug_idx_cf34a880\"",
+        "sql": "CREATE INDEX \"CatalogVariant_perfumeSlug_idx_cf34a880\" ON \"aroma\".\"CatalogVariant\" (\"perfumeSlug\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"CatalogVariant_perfumeSlug_idx_cf34a880\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"CatalogVariant_perfumeSlug_idx_cf34a880\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.OfferIngestLog.OfferIngestLog_createdAt_idx_9575dbd7",
+    "label": "Create index \"OfferIngestLog_createdAt_idx_9575dbd7\" on \"OfferIngestLog\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "index",
+        "name": "OfferIngestLog_createdAt_idx_9575dbd7",
+        "table": "OfferIngestLog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"OfferIngestLog_createdAt_idx_9575dbd7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"OfferIngestLog_createdAt_idx_9575dbd7\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"OfferIngestLog_createdAt_idx_9575dbd7\"",
+        "sql": "CREATE INDEX \"OfferIngestLog_createdAt_idx_9575dbd7\" ON \"aroma\".\"OfferIngestLog\" (\"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"OfferIngestLog_createdAt_idx_9575dbd7\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"OfferIngestLog_createdAt_idx_9575dbd7\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.OfferIngestLog.OfferIngestLog_sellerSlug_createdAt_idx_0b93ec2c",
+    "label": "Create index \"OfferIngestLog_sellerSlug_createdAt_idx_0b93ec2c\" on \"OfferIngestLog\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "index",
+        "name": "OfferIngestLog_sellerSlug_createdAt_idx_0b93ec2c",
+        "table": "OfferIngestLog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"OfferIngestLog_sellerSlug_createdAt_idx_0b93ec2c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"OfferIngestLog_sellerSlug_createdAt_idx_0b93ec2c\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"OfferIngestLog_sellerSlug_createdAt_idx_0b93ec2c\"",
+        "sql": "CREATE INDEX \"OfferIngestLog_sellerSlug_createdAt_idx_0b93ec2c\" ON \"aroma\".\"OfferIngestLog\" (\"sellerSlug\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"OfferIngestLog_sellerSlug_createdAt_idx_0b93ec2c\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"OfferIngestLog_sellerSlug_createdAt_idx_0b93ec2c\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.OfferIngestLog.OfferIngestLog_sellerSlug_idx_daaa2136",
+    "label": "Create index \"OfferIngestLog_sellerSlug_idx_daaa2136\" on \"OfferIngestLog\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "index",
+        "name": "OfferIngestLog_sellerSlug_idx_daaa2136",
+        "table": "OfferIngestLog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"OfferIngestLog_sellerSlug_idx_daaa2136\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"OfferIngestLog_sellerSlug_idx_daaa2136\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"OfferIngestLog_sellerSlug_idx_daaa2136\"",
+        "sql": "CREATE INDEX \"OfferIngestLog_sellerSlug_idx_daaa2136\" ON \"aroma\".\"OfferIngestLog\" (\"sellerSlug\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"OfferIngestLog_sellerSlug_idx_daaa2136\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"OfferIngestLog_sellerSlug_idx_daaa2136\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.OfferMatchQueue.OfferMatchQueue_sellerSlug_idx_daaa2136",
+    "label": "Create index \"OfferMatchQueue_sellerSlug_idx_daaa2136\" on \"OfferMatchQueue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "index",
+        "name": "OfferMatchQueue_sellerSlug_idx_daaa2136",
+        "table": "OfferMatchQueue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"OfferMatchQueue_sellerSlug_idx_daaa2136\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"OfferMatchQueue_sellerSlug_idx_daaa2136\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"OfferMatchQueue_sellerSlug_idx_daaa2136\"",
+        "sql": "CREATE INDEX \"OfferMatchQueue_sellerSlug_idx_daaa2136\" ON \"aroma\".\"OfferMatchQueue\" (\"sellerSlug\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"OfferMatchQueue_sellerSlug_idx_daaa2136\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"OfferMatchQueue_sellerSlug_idx_daaa2136\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.OfferMatchQueue.OfferMatchQueue_status_createdAt_idx_58610442",
+    "label": "Create index \"OfferMatchQueue_status_createdAt_idx_58610442\" on \"OfferMatchQueue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "index",
+        "name": "OfferMatchQueue_status_createdAt_idx_58610442",
+        "table": "OfferMatchQueue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"OfferMatchQueue_status_createdAt_idx_58610442\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"OfferMatchQueue_status_createdAt_idx_58610442\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"OfferMatchQueue_status_createdAt_idx_58610442\"",
+        "sql": "CREATE INDEX \"OfferMatchQueue_status_createdAt_idx_58610442\" ON \"aroma\".\"OfferMatchQueue\" (\"status\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"OfferMatchQueue_status_createdAt_idx_58610442\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"OfferMatchQueue_status_createdAt_idx_58610442\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PriceAlert.PriceAlert_userId_idx_a489d58a",
+    "label": "Create index \"PriceAlert_userId_idx_a489d58a\" on \"PriceAlert\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "index",
+        "name": "PriceAlert_userId_idx_a489d58a",
+        "table": "PriceAlert"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PriceAlert_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"PriceAlert_userId_idx_a489d58a\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PriceAlert_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"PriceAlert_userId_idx_a489d58a\" ON \"aroma\".\"PriceAlert\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PriceAlert_userId_idx_a489d58a\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"PriceAlert_userId_idx_a489d58a\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PriceAlert.PriceAlert_variantId_active_idx_45348360",
+    "label": "Create index \"PriceAlert_variantId_active_idx_45348360\" on \"PriceAlert\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "index",
+        "name": "PriceAlert_variantId_active_idx_45348360",
+        "table": "PriceAlert"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PriceAlert_variantId_active_idx_45348360\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"PriceAlert_variantId_active_idx_45348360\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PriceAlert_variantId_active_idx_45348360\"",
+        "sql": "CREATE INDEX \"PriceAlert_variantId_active_idx_45348360\" ON \"aroma\".\"PriceAlert\" (\"variantId\", \"active\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PriceAlert_variantId_active_idx_45348360\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"PriceAlert_variantId_active_idx_45348360\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.PriceAlert.PriceAlert_variantId_idx_e16bb45d",
+    "label": "Create index \"PriceAlert_variantId_idx_e16bb45d\" on \"PriceAlert\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "index",
+        "name": "PriceAlert_variantId_idx_e16bb45d",
+        "table": "PriceAlert"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PriceAlert_variantId_idx_e16bb45d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"PriceAlert_variantId_idx_e16bb45d\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PriceAlert_variantId_idx_e16bb45d\"",
+        "sql": "CREATE INDEX \"PriceAlert_variantId_idx_e16bb45d\" ON \"aroma\".\"PriceAlert\" (\"variantId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PriceAlert_variantId_idx_e16bb45d\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"PriceAlert_variantId_idx_e16bb45d\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SellerApiKey.SellerApiKey_sellerSlug_idx_daaa2136",
+    "label": "Create index \"SellerApiKey_sellerSlug_idx_daaa2136\" on \"SellerApiKey\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "index",
+        "name": "SellerApiKey_sellerSlug_idx_daaa2136",
+        "table": "SellerApiKey"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SellerApiKey_sellerSlug_idx_daaa2136\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"SellerApiKey_sellerSlug_idx_daaa2136\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SellerApiKey_sellerSlug_idx_daaa2136\"",
+        "sql": "CREATE INDEX \"SellerApiKey_sellerSlug_idx_daaa2136\" ON \"aroma\".\"SellerApiKey\" (\"sellerSlug\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SellerApiKey_sellerSlug_idx_daaa2136\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"aroma\".\"SellerApiKey_sellerSlug_idx_daaa2136\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.CatalogOffer.CatalogOffer_sellerSlug_fkey",
+    "label": "Add foreign key \"CatalogOffer_sellerSlug_fkey\" on \"CatalogOffer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "foreignKey",
+        "name": "CatalogOffer_sellerSlug_fkey",
+        "table": "CatalogOffer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"CatalogOffer_sellerSlug_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CatalogOffer_sellerSlug_fkey",
+          "aroma",
+          "\"aroma\".\"CatalogOffer\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"CatalogOffer_sellerSlug_fkey\"",
+        "sql": "ALTER TABLE \"aroma\".\"CatalogOffer\"\nADD CONSTRAINT \"CatalogOffer_sellerSlug_fkey\"\nFOREIGN KEY (\"sellerSlug\")\nREFERENCES \"aroma\".\"CatalogShop\" (\"slug\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"CatalogOffer_sellerSlug_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CatalogOffer_sellerSlug_fkey",
+          "aroma",
+          "\"aroma\".\"CatalogOffer\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.CatalogOffer.CatalogOffer_variantId_fkey",
+    "label": "Add foreign key \"CatalogOffer_variantId_fkey\" on \"CatalogOffer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "foreignKey",
+        "name": "CatalogOffer_variantId_fkey",
+        "table": "CatalogOffer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"CatalogOffer_variantId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CatalogOffer_variantId_fkey",
+          "aroma",
+          "\"aroma\".\"CatalogOffer\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"CatalogOffer_variantId_fkey\"",
+        "sql": "ALTER TABLE \"aroma\".\"CatalogOffer\"\nADD CONSTRAINT \"CatalogOffer_variantId_fkey\"\nFOREIGN KEY (\"variantId\")\nREFERENCES \"aroma\".\"CatalogVariant\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"CatalogOffer_variantId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CatalogOffer_variantId_fkey",
+          "aroma",
+          "\"aroma\".\"CatalogOffer\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.CatalogShop.CatalogShop_ownerUserId_fkey",
+    "label": "Add foreign key \"CatalogShop_ownerUserId_fkey\" on \"CatalogShop\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "foreignKey",
+        "name": "CatalogShop_ownerUserId_fkey",
+        "table": "CatalogShop"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"CatalogShop_ownerUserId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CatalogShop_ownerUserId_fkey",
+          "aroma",
+          "\"aroma\".\"CatalogShop\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"CatalogShop_ownerUserId_fkey\"",
+        "sql": "ALTER TABLE \"aroma\".\"CatalogShop\"\nADD CONSTRAINT \"CatalogShop_ownerUserId_fkey\"\nFOREIGN KEY (\"ownerUserId\")\nREFERENCES \"aroma\".\"User\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"CatalogShop_ownerUserId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CatalogShop_ownerUserId_fkey",
+          "aroma",
+          "\"aroma\".\"CatalogShop\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.CatalogVariant.CatalogVariant_perfumeSlug_fkey",
+    "label": "Add foreign key \"CatalogVariant_perfumeSlug_fkey\" on \"CatalogVariant\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "foreignKey",
+        "name": "CatalogVariant_perfumeSlug_fkey",
+        "table": "CatalogVariant"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"CatalogVariant_perfumeSlug_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CatalogVariant_perfumeSlug_fkey",
+          "aroma",
+          "\"aroma\".\"CatalogVariant\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"CatalogVariant_perfumeSlug_fkey\"",
+        "sql": "ALTER TABLE \"aroma\".\"CatalogVariant\"\nADD CONSTRAINT \"CatalogVariant_perfumeSlug_fkey\"\nFOREIGN KEY (\"perfumeSlug\")\nREFERENCES \"aroma\".\"CatalogPerfume\" (\"slug\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"CatalogVariant_perfumeSlug_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "CatalogVariant_perfumeSlug_fkey",
+          "aroma",
+          "\"aroma\".\"CatalogVariant\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.OfferIngestLog.OfferIngestLog_sellerSlug_fkey",
+    "label": "Add foreign key \"OfferIngestLog_sellerSlug_fkey\" on \"OfferIngestLog\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "foreignKey",
+        "name": "OfferIngestLog_sellerSlug_fkey",
+        "table": "OfferIngestLog"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"OfferIngestLog_sellerSlug_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "OfferIngestLog_sellerSlug_fkey",
+          "aroma",
+          "\"aroma\".\"OfferIngestLog\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"OfferIngestLog_sellerSlug_fkey\"",
+        "sql": "ALTER TABLE \"aroma\".\"OfferIngestLog\"\nADD CONSTRAINT \"OfferIngestLog_sellerSlug_fkey\"\nFOREIGN KEY (\"sellerSlug\")\nREFERENCES \"aroma\".\"CatalogShop\" (\"slug\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"OfferIngestLog_sellerSlug_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "OfferIngestLog_sellerSlug_fkey",
+          "aroma",
+          "\"aroma\".\"OfferIngestLog\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.OfferMatchQueue.OfferMatchQueue_sellerSlug_fkey",
+    "label": "Add foreign key \"OfferMatchQueue_sellerSlug_fkey\" on \"OfferMatchQueue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "foreignKey",
+        "name": "OfferMatchQueue_sellerSlug_fkey",
+        "table": "OfferMatchQueue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"OfferMatchQueue_sellerSlug_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "OfferMatchQueue_sellerSlug_fkey",
+          "aroma",
+          "\"aroma\".\"OfferMatchQueue\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"OfferMatchQueue_sellerSlug_fkey\"",
+        "sql": "ALTER TABLE \"aroma\".\"OfferMatchQueue\"\nADD CONSTRAINT \"OfferMatchQueue_sellerSlug_fkey\"\nFOREIGN KEY (\"sellerSlug\")\nREFERENCES \"aroma\".\"CatalogShop\" (\"slug\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"OfferMatchQueue_sellerSlug_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "OfferMatchQueue_sellerSlug_fkey",
+          "aroma",
+          "\"aroma\".\"OfferMatchQueue\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PriceAlert.PriceAlert_userId_fkey",
+    "label": "Add foreign key \"PriceAlert_userId_fkey\" on \"PriceAlert\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "foreignKey",
+        "name": "PriceAlert_userId_fkey",
+        "table": "PriceAlert"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PriceAlert_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PriceAlert_userId_fkey",
+          "aroma",
+          "\"aroma\".\"PriceAlert\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PriceAlert_userId_fkey\"",
+        "sql": "ALTER TABLE \"aroma\".\"PriceAlert\"\nADD CONSTRAINT \"PriceAlert_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"aroma\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PriceAlert_userId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PriceAlert_userId_fkey",
+          "aroma",
+          "\"aroma\".\"PriceAlert\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PriceAlert.PriceAlert_variantId_fkey",
+    "label": "Add foreign key \"PriceAlert_variantId_fkey\" on \"PriceAlert\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "foreignKey",
+        "name": "PriceAlert_variantId_fkey",
+        "table": "PriceAlert"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PriceAlert_variantId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PriceAlert_variantId_fkey",
+          "aroma",
+          "\"aroma\".\"PriceAlert\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PriceAlert_variantId_fkey\"",
+        "sql": "ALTER TABLE \"aroma\".\"PriceAlert\"\nADD CONSTRAINT \"PriceAlert_variantId_fkey\"\nFOREIGN KEY (\"variantId\")\nREFERENCES \"aroma\".\"CatalogVariant\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PriceAlert_variantId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PriceAlert_variantId_fkey",
+          "aroma",
+          "\"aroma\".\"PriceAlert\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SellerApiKey.SellerApiKey_sellerSlug_fkey",
+    "label": "Add foreign key \"SellerApiKey_sellerSlug_fkey\" on \"SellerApiKey\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "aroma",
+        "objectType": "foreignKey",
+        "name": "SellerApiKey_sellerSlug_fkey",
+        "table": "SellerApiKey"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SellerApiKey_sellerSlug_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SellerApiKey_sellerSlug_fkey",
+          "aroma",
+          "\"aroma\".\"SellerApiKey\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SellerApiKey_sellerSlug_fkey\"",
+        "sql": "ALTER TABLE \"aroma\".\"SellerApiKey\"\nADD CONSTRAINT \"SellerApiKey_sellerSlug_fkey\"\nFOREIGN KEY (\"sellerSlug\")\nREFERENCES \"aroma\".\"CatalogShop\" (\"slug\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SellerApiKey_sellerSlug_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SellerApiKey_sellerSlug_fkey",
+          "aroma",
+          "\"aroma\".\"SellerApiKey\""
+        ]
+      }
+    ]
+  }
+]

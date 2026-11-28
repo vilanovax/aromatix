@@ -16,7 +16,6 @@ function denied(): Result {
 function refresh() {
   revalidatePath("/admin/users");
   revalidatePath("/admin/settings");
-  revalidatePath("/admin");
 }
 
 export async function setUserRole(userId: number, role: Role): Promise<Result> {

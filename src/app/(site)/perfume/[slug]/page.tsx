@@ -9,34 +9,25 @@ import { AlternativeGroups } from "@/components/AlternativeGroups";
 import { PerfumePhoto } from "@/components/Bottle";
 import { ForYou } from "@/components/ForYou";
 import { NoteStack } from "@/components/NoteStack";
+import { PerfumeEcosystem } from "@/components/PerfumeEcosystem";
+import { MarketJump, PerfumeMarket } from "@/components/PerfumeMarket";
 import { TermChip } from "@/components/TermSheet";
 import { Shell } from "@/components/Shell";
 import { ReportPerfume, ReportPerfumeButton, ReportPerfumePanel } from "@/components/ReportPerfume";
 import { TasteRow } from "@/components/TasteRow";
 import { BrandLink } from "@/components/BrandLink";
-import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import {
-  cheaperUnconfirmed,
-  getPerfume,
-  guidePrice,
-  isPublicPerfume,
-  performanceLabel,
-  publicLead,
-  seasonShort,
-} from "@/lib/catalog";
-import { offerAvailability, offerStockLine } from "@/lib/offer-stock";
+import { getPerfume, isPublicPerfume, performanceLabel, seasonShort } from "@/lib/catalog";
 import { entryForConcentration } from "@/lib/knowledge";
 import { fragranticaHref } from "@/lib/fragrantica";
-import { cn, faNum, millionToman } from "@/lib/format";
-import { referenceHref, resolvePerfumeBack } from "@/lib/nav";
+import { cn, faNum } from "@/lib/format";
+import { resolvePerfumeBack } from "@/lib/nav";
 import { contextFit, faceFromPerfume } from "@/lib/personal-fit";
 import { plainScentLine } from "@/lib/plain-scent";
 import { rememberVisit } from "@/lib/recent";
-import { echoesFor, type ReferenceProfile } from "@/lib/references";
 import { wearHref } from "@/lib/wear";
 import { useAroma } from "@/lib/store";
 import type { Season } from "@/lib/types";
@@ -54,7 +45,7 @@ function PerfumeScreen() {
   const search = useSearchParams();
   const found = getPerfume(params.slug);
   const perfume = isPublicPerfume(found) ? found : undefined;
-  const { openShops, compare, toggleCompare } = useAroma();
+  const { compare, toggleCompare } = useAroma();
   const back = resolvePerfumeBack(search.get("from"));
 
   if (!perfume) {
@@ -75,12 +66,8 @@ function PerfumeScreen() {
     );
   }
 
-  const offer = publicLead(perfume);
-  const guide = guidePrice(perfume);
-  const cheaper = cheaperUnconfirmed(perfume);
   const season = perfume.seasons.includes("all") ? null : perfume.seasons.map((id) => seasonShort(id)).join("، ");
   const showFacts = Boolean(season || perfume.longevity || perfume.sillage);
-  const echoes = echoesFor(perfume);
   const picked = compare.includes(perfume.slug);
   const concentrationEntry = entryForConcentration(perfume.concentration);
   const askedSeason = askedSeasonOf(search.get("season"));
@@ -88,14 +75,16 @@ function PerfumeScreen() {
   const context = contextFit(face, { occasion: search.get("occasion"), season: askedSeason });
   const plain = plainScentLine(perfume);
   const focus = search.get("focus");
+  const here = `/perfume/${perfume.slug}`;
 
   useEffect(() => {
     rememberVisit({ href: `/perfume/${perfume.slug}`, label: perfume.nameFa });
   }, [perfume.slug, perfume.nameFa]);
 
   useEffect(() => {
-    if (focus !== "similar" && focus !== "cheaper") return;
-    const id = focus === "cheaper" ? "cheaper" : "similar";
+    if (focus !== "similar" && focus !== "cheaper" && focus !== "market" && focus !== "ecosystem") return;
+    const id =
+      focus === "cheaper" ? "cheaper" : focus === "market" ? "market" : focus === "ecosystem" ? "ecosystem" : "similar";
     document.getElementById(id)?.scrollIntoView({ block: "start" });
   }, [focus]);
 
@@ -183,50 +172,17 @@ function PerfumeScreen() {
             <p className="mt-5 text-pretty text-body">{perfume.why}</p>
           ) : null}
 
-          <Button
-            size="lg"
-            onClick={() => openShops(perfume.slug)}
-            className="mt-5 h-auto! w-full justify-between! gap-3 whitespace-normal! px-4 py-3 text-start"
-          >
-            <span className="min-w-0">
-              <span className="block text-body font-semibold">
-                {offer
-                  ? `از ${millionToman(offer.price)}`
-                  : guide
-                    ? `حدود ${millionToman(guide)}`
-                    : "فروشگاه‌ها"}
-              </span>
-              {offer ? (
-                <span className="mt-1 flex items-center gap-2 text-label font-normal leading-5 text-primary-foreground/80">
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "size-2 shrink-0 rounded-full",
-                      offerAvailability(offer) === "in_stock" && "bg-stock-ok-on-ink",
-                      offerAvailability(offer) !== "in_stock" && "bg-stock-pending-on-ink",
-                    )}
-                  />
-                  <span className="min-w-0 text-pretty">
-                    {offer.shop}، {offerStockLine(offer)}
-                  </span>
-                </span>
-              ) : guide ? (
-                <span className="mt-1 block text-label font-normal leading-5 text-primary-foreground/80">
-                  برآورد کاتالوگ؛ قیمت فروشگاه جدا ثبت می‌شود
-                </span>
-              ) : null}
-            </span>
-            <span className="inline-flex shrink-0 items-center gap-1 text-label font-medium">
-              فروشگاه‌ها
-              <ChevronLeft strokeWidth={2} />
-            </span>
-          </Button>
-          {cheaper ? (
-            <Alert variant="warning" className="mt-3">
-              در {cheaper.shop} {millionToman(cheaper.price)}، موجودی تأیید نشده
-            </Alert>
-          ) : null}
+          <MarketJump perfume={perfume} />
 
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => document.getElementById("ecosystem")?.scrollIntoView({ block: "start" })}
+            className="mt-3 min-h-11 w-full justify-between! bg-card! px-4 font-medium"
+          >
+            <span>عطر اصلی، رقیب و مشابه‌ها</span>
+            <ChevronLeft strokeWidth={1.5} aria-hidden="true" />
+          </Button>
           <Button
             type="button"
             variant="outline"
@@ -253,15 +209,13 @@ function PerfumeScreen() {
 
           <ForYou face={face} context={context} />
 
+          <PerfumeEcosystem perfume={perfume} from={here} />
+
           {showFacts ? (
             <Card className="mt-8 p-0">
               <div>
                 {season ? (
-                  <Fact
-                    label="فصل"
-                    value={season}
-                    href={wearHref("season", perfume.seasons, `/perfume/${perfume.slug}`)}
-                  />
+                  <Fact label="فصل" value={season} href={wearHref("season", perfume.seasons, here)} />
                 ) : null}
                 {perfume.longevity ? (
                   <Fact
@@ -292,9 +246,9 @@ function PerfumeScreen() {
             </section>
           ) : null}
 
-          {echoes.length > 0 ? <Echoes items={echoes} from={`/perfume/${perfume.slug}`} /> : null}
+          <AlternativeGroups perfume={perfume} from={here} />
 
-          <AlternativeGroups perfume={perfume} from={`/perfume/${perfume.slug}`} />
+          <PerfumeMarket perfume={perfume} />
 
           <section className="mt-8" aria-labelledby="taste-title">
             <h2 id="taste-title" className="text-title font-semibold">
@@ -310,43 +264,6 @@ function PerfumeScreen() {
         </article>
       </ReportPerfume>
     </Shell>
-  );
-}
-
-function Echoes({ items, from }: { items: ReferenceProfile[]; from: string }) {
-  const many = items.length > 1;
-  return (
-    <section className="mt-8" aria-labelledby="echo-title">
-      <h2 id="echo-title" className="text-title font-semibold">
-        {many ? "یاد این عطرها می‌افتد" : "یاد این عطر می‌افتد"}
-      </h2>
-      <ul className="mt-3 flex flex-col gap-3">
-        {items.map((item) => (
-          <li key={item.id}>
-            <Card className="p-0">
-              <Link
-                href={referenceHref(item.id, from)}
-                className="flex min-h-16 items-center gap-3 p-3 outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
-              >
-                <span className="min-w-0 flex-1 text-start">
-                  <span className="block text-body font-semibold">{item.nameFa}</span>
-                  <span className="mt-1 block text-label text-muted-foreground">
-                    <bdi dir="ltr">{item.nameEn}</bdi>
-                  </span>
-                  {item.line ? (
-                    <span className="mt-1 block text-pretty text-label">{item.line}</span>
-                  ) : null}
-                </span>
-                <ChevronLeft strokeWidth={1.5} className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-              </Link>
-            </Card>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-2 text-pretty text-label text-muted-foreground">
-        شباهت حس و فضای بویایی است، نه ادعای یکسان بودن با برند اصلی.
-      </p>
-    </section>
   );
 }
 

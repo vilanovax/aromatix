@@ -1,28 +1,22 @@
 import type { Metadata } from "next";
-import { ArticleIndex, type ArticleRow } from "@/app/admin/article-index";
+import { ArticleIndex } from "@/app/admin/article-index";
 import { PublishLearn } from "@/app/admin/publish-learn";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { articleViewCounts, loadArticleDesk } from "@/lib/knowledge-server";
+import { loadArticleList } from "@/lib/admin/article-desk";
 import { faNum } from "@/lib/format";
 import { guardSection } from "@/lib/auth/admin";
 
 export const metadata: Metadata = { title: "دانستنی‌ها · مدیریت سنتیا" };
 
-export default async function LearnAdminPage() {
+export default async function LearnAdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; sort?: string; group?: string; page?: string }>;
+}) {
   await guardSection("learn");
-  const [{ store, articles }, views] = await Promise.all([loadArticleDesk(), articleViewCounts()]);
-  const rows: ArticleRow[] = articles.map((entry) => ({
-    slug: entry.slug,
-    title: entry.title,
-    group: entry.group,
-    display: entry.display,
-    active: entry.active,
-    sort: entry.sort,
-    publishedOn: entry.publishedOn,
-    views: views.get(entry.slug) ?? 0,
-  }));
-  const activeCount = rows.filter((row) => row.active).length;
+  const params = await searchParams;
+  const desk = await loadArticleList(params);
 
   return (
     <div>
@@ -30,22 +24,22 @@ export default async function LearnAdminPage() {
         <div className="min-w-0">
           <h1 className="text-headline font-bold">دانستنی‌ها</h1>
           <p className="mt-1 text-label text-muted-foreground">
-            {store === "ready"
-              ? activeCount === rows.length
-                ? `${faNum(rows.length)} مقاله`
-                : `${faNum(rows.length)} مقاله، ${faNum(rows.length - activeCount)} پنهان`
+            {desk.store === "ready"
+              ? desk.activeCount === desk.total
+                ? `${faNum(desk.total)} مقاله`
+                : `${faNum(desk.total)} مقاله، ${faNum(desk.total - desk.activeCount)} پنهان`
               : "هنوز چیزی منتشر نشده"}
           </p>
         </div>
-        {store === "ready" ? (
+        {desk.store === "ready" ? (
           <Button href="/admin/learn/new" size="md" className="shrink-0">
             مقاله جدید
           </Button>
         ) : null}
       </div>
 
-      {store === "offline" ? <EmptyState className="mt-6" title="اتصال فهرست مقاله‌ها برقرار نیست" /> : null}
-      {store === "empty" ? (
+      {desk.store === "offline" ? <EmptyState className="mt-6" title="اتصال فهرست مقاله‌ها برقرار نیست" /> : null}
+      {desk.store === "empty" ? (
         <EmptyState
           className="mt-6 max-w-xl"
           title="متن‌ها هنوز در پایگاه نیست"
@@ -53,7 +47,18 @@ export default async function LearnAdminPage() {
           action={<PublishLearn />}
         />
       ) : null}
-      {store === "ready" ? <ArticleIndex rows={rows} /> : null}
+      {desk.store === "ready" ? (
+        <ArticleIndex
+          rows={desk.rows}
+          total={desk.total}
+          filteredCount={desk.filteredCount}
+          page={desk.page}
+          pages={desk.pages}
+          sort={desk.sort}
+          group={desk.group}
+          query={desk.query}
+        />
+      ) : null}
     </div>
   );
 }

@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
-import { SettingsDesk, type SettingsAdmin } from "@/app/admin/settings-desk";
+import dynamic from "next/dynamic";
+import { SettingsFallback } from "@/app/admin/editor-fallbacks";
+import type { SettingsAdmin } from "@/app/admin/settings-desk";
 import { guardSection } from "@/lib/auth/admin";
 import { displayPhone } from "@/lib/auth/phone";
 import { parseAccess } from "@/lib/auth/sections";
 import { readBudgetMillions } from "@/lib/catalog-server";
 import { db } from "@/prisma/db";
+
+const SettingsDesk = dynamic(() => import("@/app/admin/settings-desk").then((module) => module.SettingsDesk), {
+  loading: () => <SettingsFallback />,
+});
 
 export const metadata: Metadata = { title: "تنظیمات · مدیریت سنتیا" };
 
@@ -36,17 +42,17 @@ async function loadAdmins(selfId: number): Promise<SettingsAdmin[]> {
 
 async function loadCounts() {
   const [brands, shops, perfumes, articles, users] = await Promise.all([
-    db.orm.aroma.CatalogBrand.select("slug").all(),
-    db.orm.aroma.CatalogShop.select("slug").all(),
-    db.orm.aroma.CatalogPerfume.select("slug").all(),
-    db.orm.aroma.LearnArticle.select("slug").all(),
-    db.orm.aroma.User.select("id").all(),
+    db.orm.aroma.CatalogBrand.aggregate((aggregate) => ({ total: aggregate.count() })),
+    db.orm.aroma.CatalogShop.aggregate((aggregate) => ({ total: aggregate.count() })),
+    db.orm.aroma.CatalogPerfume.aggregate((aggregate) => ({ total: aggregate.count() })),
+    db.orm.aroma.LearnArticle.aggregate((aggregate) => ({ total: aggregate.count() })).catch(() => ({ total: 0 })),
+    db.orm.aroma.User.aggregate((aggregate) => ({ total: aggregate.count() })),
   ]);
   return {
-    brands: brands.length,
-    shops: shops.length,
-    perfumes: perfumes.length,
-    articles: articles.length,
-    users: users.length,
+    brands: brands.total,
+    shops: shops.total,
+    perfumes: perfumes.total,
+    articles: articles.total,
+    users: users.total,
   };
 }

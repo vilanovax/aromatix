@@ -1,8 +1,8 @@
-import { budgetChoices } from "@/lib/budgets";
-import { OCCASIONS, SEASONS, listedPrice } from "@/lib/catalog";
+import type { AdminPerfume } from "@/lib/admin/catalog-cache";
 import { LOW_CONFIDENCE, PRICE_STALE_MS } from "@/lib/admin/health";
+import { budgetChoices } from "@/lib/budgets";
+import { OCCASIONS, SEASONS } from "@/lib/catalog-meta";
 import { offerAvailability } from "@/lib/offer-stock";
-import type { Perfume } from "@/lib/types";
 
 export type CountRow = { label: string; count: number };
 export type GapRow = { slug: string; nameFa: string; href: string };
@@ -32,10 +32,10 @@ export type CatalogReport = {
   };
 };
 
-export function buildCatalogReport(perfumes: Perfume[]): CatalogReport {
+export function buildCatalogReport(perfumes: AdminPerfume[]): CatalogReport {
   const total = perfumes.length;
   const prices = perfumes.flatMap((perfume) => {
-    const price = listedPrice(perfume);
+    const price = listedAdminPrice(perfume);
     return price != null ? [price] : [];
   });
   return {
@@ -71,7 +71,15 @@ export function buildCatalogReport(perfumes: Perfume[]): CatalogReport {
   };
 }
 
-function countBy(perfumes: Perfume[], key: (perfume: Perfume) => string): CountRow[] {
+function listedAdminPrice(perfume: AdminPerfume): number | null {
+  const priced = perfume.shops.filter((shop) => shop.price > 0 && offerAvailability(shop) !== "out_of_stock");
+  if (priced.length > 0) return Math.min(...priced.map((shop) => shop.price));
+  if (typeof perfume.priceMin === "number" && perfume.priceMin > 0) return perfume.priceMin;
+  if (typeof perfume.priceMax === "number" && perfume.priceMax > 0) return perfume.priceMax;
+  return null;
+}
+
+function countBy(perfumes: AdminPerfume[], key: (perfume: AdminPerfume) => string): CountRow[] {
   const counts = new Map<string, number>();
   for (const perfume of perfumes) {
     const label = key(perfume);
@@ -83,9 +91,9 @@ function countBy(perfumes: Perfume[], key: (perfume: Perfume) => string): CountR
 }
 
 function labeled(
-  perfumes: Perfume[],
+  perfumes: AdminPerfume[],
   options: readonly { id: string; label: string; short?: string }[],
-  values: (perfume: Perfume) => readonly string[],
+  values: (perfume: AdminPerfume) => readonly string[],
 ): CountRow[] {
   return options.map((option) => ({
     label: option.short ?? option.label,
@@ -93,7 +101,7 @@ function labeled(
   }));
 }
 
-function accordCounts(perfumes: Perfume[]) {
+function accordCounts(perfumes: AdminPerfume[]) {
   const counts = new Map<string, number>();
   for (const perfume of perfumes) {
     for (const name of new Set(perfume.accords.map((accord) => accord.name))) {
@@ -103,20 +111,20 @@ function accordCounts(perfumes: Perfume[]) {
   return [...counts.entries()].map(([label, count]) => ({ label, count }));
 }
 
-function topAccords(perfumes: Perfume[], limit: number) {
+function topAccords(perfumes: AdminPerfume[], limit: number) {
   return accordCounts(perfumes)
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "fa"))
     .slice(0, limit);
 }
 
-function rareAccords(perfumes: Perfume[]) {
+function rareAccords(perfumes: AdminPerfume[]) {
   return accordCounts(perfumes)
     .filter((row) => row.count === 1)
     .sort((a, b) => a.label.localeCompare(b.label, "fa"))
     .slice(0, 8);
 }
 
-function freshPrice(perfume: Perfume) {
+function freshPrice(perfume: AdminPerfume) {
   if (perfume.shops.length === 0) return false;
   return perfume.shops.every((shop) => {
     if (!shop.checkedAt) return true;
@@ -125,12 +133,12 @@ function freshPrice(perfume: Perfume) {
   });
 }
 
-function share(perfumes: Perfume[], test: (perfume: Perfume) => boolean) {
+function share(perfumes: AdminPerfume[], test: (perfume: AdminPerfume) => boolean) {
   if (perfumes.length === 0) return 0;
   return Math.round((perfumes.filter(test).length / perfumes.length) * 100);
 }
 
-function gaps(perfumes: Perfume[], test: (perfume: Perfume) => boolean, part: string): GapRow[] {
+function gaps(perfumes: AdminPerfume[], test: (perfume: AdminPerfume) => boolean, part: string): GapRow[] {
   return perfumes
     .filter(test)
     .map((perfume) => ({ slug: perfume.slug, nameFa: perfume.nameFa, href: `/admin/perfumes/${perfume.slug}#${part}` }));
@@ -139,6 +147,6 @@ function gaps(perfumes: Perfume[], test: (perfume: Perfume) => boolean, part: st
 function median(values: number[]) {
   const sorted = [...values].sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
-  if (sorted.length % 2 === 1) return sorted[mid];
-  return Math.round((sorted[mid - 1] + sorted[mid]) / 2);
+  if (sorted.length % 2 === 1) return sorted[mid]!;
+  return Math.round((sorted[mid - 1]! + sorted[mid]!) / 2);
 }

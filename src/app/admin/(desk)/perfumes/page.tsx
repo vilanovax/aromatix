@@ -1,36 +1,21 @@
 import type { Metadata } from "next";
-import { PerfumeIndex, type PerfumeRow } from "@/app/admin/perfume-index";
+import { PerfumeIndex } from "@/app/admin/perfume-index";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { catalogIssues } from "@/lib/admin/health";
-import { catalogStoreStatus, loadCatalog } from "@/lib/catalog-server";
-import { leadOffer } from "@/lib/catalog";
-import { faNum, millionToman } from "@/lib/format";
+import { loadPerfumeDesk } from "@/lib/admin/perfume-desk";
+import { faNum } from "@/lib/format";
 import { guardSection } from "@/lib/auth/admin";
 
 export const metadata: Metadata = { title: "عطرها · مدیریت سنتیا" };
 
-export default async function PerfumesPage({ searchParams }: { searchParams: Promise<{ brand?: string }> }) {
+export default async function PerfumesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ brand?: string; q?: string; open?: string; sort?: string; page?: string }>;
+}) {
   await guardSection("perfumes");
-  const { brand } = await searchParams;
-  const store = await catalogStoreStatus();
-  const snapshot = await loadCatalog();
-  const issues = store === "ready" ? catalogIssues(snapshot.perfumes) : [];
-  const rows: PerfumeRow[] = snapshot.perfumes.map((perfume) => {
-    const offer = perfume.shops.length > 0 ? leadOffer(perfume) : null;
-    return {
-      slug: perfume.slug,
-      nameFa: perfume.nameFa,
-      nameEn: perfume.nameEn,
-      brand: perfume.brand,
-      price: offer?.price ?? null,
-      priceLabel: offer ? millionToman(offer.price) : null,
-      issues: issues
-        .filter((issue) => issue.slug === perfume.slug)
-        .map((issue) => ({ label: issue.label, part: issue.part })),
-      accords: perfume.accords,
-    };
-  });
+  const params = await searchParams;
+  const desk = await loadPerfumeDesk(params);
 
   return (
     <div>
@@ -38,21 +23,35 @@ export default async function PerfumesPage({ searchParams }: { searchParams: Pro
         <div className="min-w-0">
           <h1 className="text-headline font-bold text-balance">عطرها</h1>
           <p className="mt-2 text-pretty text-body text-muted-foreground">
-            {store === "ready"
-              ? issues.length > 0
-                ? `${faNum(snapshot.perfumes.length)} عطر منتشرشده، ${faNum(new Set(issues.map((issue) => issue.slug)).size)} تا با ${faNum(issues.length)} مورد باز. نام، فرم را باز می‌کند؛ برچسب، همان بخش را.`
-                : `${faNum(snapshot.perfumes.length)} عطر منتشرشده. مورد بازی نیست.`
+            {desk.ready
+              ? desk.issueCount > 0
+                ? `${faNum(desk.perfumeCount)} عطر منتشرشده، ${faNum(desk.openPerfumes)} تا با ${faNum(desk.issueCount)} مورد باز. نام، فرم را باز می‌کند؛ برچسب، همان بخش را.`
+                : `${faNum(desk.perfumeCount)} عطر منتشرشده. مورد بازی نیست.`
               : "هنوز چیزی منتشر نشده"}
           </p>
         </div>
-        {store === "ready" ? (
+        {desk.ready ? (
           <Button href="/admin/perfumes/new" size="md" className="shrink-0">
             عطر جدید
           </Button>
         ) : null}
       </div>
 
-      {store !== "ready" ? (
+      {desk.ready ? (
+        <PerfumeIndex
+          rows={desk.rows}
+          brands={desk.brands}
+          brand={desk.brand}
+          query={desk.query}
+          sort={desk.sort}
+          openOnly={desk.openOnly}
+          page={desk.page}
+          pages={desk.pages}
+          filteredCount={desk.filteredCount}
+          perfumeCount={desk.perfumeCount}
+          openCount={desk.openPerfumes}
+        />
+      ) : (
         <EmptyState
           className="mt-6"
           title="کاتالوگ هنوز باز نیست"
@@ -63,14 +62,6 @@ export default async function PerfumesPage({ searchParams }: { searchParams: Pro
             </Button>
           }
         />
-      ) : (
-        <>
-          <PerfumeIndex
-            rows={rows}
-            brands={snapshot.brands.map((item) => ({ slug: item.slug, nameFa: item.nameFa }))}
-            brand={typeof brand === "string" ? brand : ""}
-          />
-        </>
       )}
     </div>
   );

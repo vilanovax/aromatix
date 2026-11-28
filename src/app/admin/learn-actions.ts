@@ -19,7 +19,9 @@ function denied(): ActionResult {
 }
 
 function publish() {
-  revalidatePath("/", "layout");
+  revalidatePath("/admin/learn");
+  revalidatePath("/learn", "layout");
+  revalidatePath("/");
 }
 
 function list(value: string) {

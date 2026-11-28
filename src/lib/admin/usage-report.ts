@@ -1,7 +1,6 @@
 import "server-only";
+import type { AdminBrand, AdminPerfume } from "@/lib/admin/catalog-cache";
 import { PRICE_STALE_MS } from "@/lib/admin/health";
-import { getBrand, getPerfume } from "@/lib/catalog";
-import type { Perfume } from "@/lib/types";
 import { db } from "@/prisma/db";
 
 const SECTION_LABELS: Record<string, string> = {
@@ -39,32 +38,40 @@ export async function loadUsageEvents(days: number): Promise<UsageEventRow[] | n
   }
 }
 
-export function usageFromEvents(days: number, rows: UsageEventRow[], perfumes: Perfume[]): UsageReport {
-  return summarize(days, rows, perfumes);
+export function usageFromEvents(
+  days: number,
+  rows: UsageEventRow[],
+  perfumes: AdminPerfume[],
+  brands: AdminBrand[],
+): UsageReport {
+  return summarize(days, rows, perfumes, brands);
 }
 
-export async function loadUsageReport(days: number, perfumes: Perfume[]): Promise<UsageReport | null> {
+export async function loadUsageReport(days: number, perfumes: AdminPerfume[], brands: AdminBrand[]): Promise<UsageReport | null> {
   const rows = await loadUsageEvents(days);
   if (!rows) return null;
-  return usageFromEvents(days, rows, perfumes);
+  return usageFromEvents(days, rows, perfumes, brands);
 }
 
 function summarize(
   days: number,
   rows: Array<{ kind: string; subject: string }>,
-  perfumes: Perfume[],
+  perfumes: AdminPerfume[],
+  brands: AdminBrand[],
 ): UsageReport {
   const views = count(rows, "perfume_view");
   const shops = count(rows, "shop_open");
   const recommendations = count(rows, "recommendation");
-  const brands = count(rows, "brand_view");
+  const brandViews = count(rows, "brand_view");
   const sections = count(rows, "section_view");
+  const perfumeName = new Map(perfumes.map((perfume) => [perfume.slug, perfume.nameFa]));
+  const brandName = new Map(brands.map((brand) => [brand.slug, brand.nameFa]));
 
   return {
     days,
     total: rows.length,
-    perfumes: rank(views, (slug) => getPerfume(slug)?.nameFa ?? slug, (slug) => `/admin/perfumes/${slug}`),
-    brands: rank(brands, (slug) => getBrand(slug)?.nameFa ?? slug, (slug) => `/brands/${slug}`),
+    perfumes: rank(views, (slug) => perfumeName.get(slug) ?? slug, (slug) => `/admin/perfumes/${slug}`),
+    brands: rank(brandViews, (slug) => brandName.get(slug) ?? slug, (slug) => `/brands/${slug}`),
     sections: [...sections.entries()]
       .map(([subject, amount]) => ({ label: SECTION_LABELS[subject] ?? subject, count: amount }))
       .sort((a, b) => b.count - a.count),
@@ -80,7 +87,7 @@ function summarize(
     unseen: [...recommendations.entries()]
       .filter(([slug, amount]) => amount > 0 && (views.get(slug) ?? 0) === 0)
       .map(([slug, amount]) => ({
-        label: getPerfume(slug)?.nameFa ?? slug,
+        label: perfumeName.get(slug) ?? slug,
         count: amount,
         href: `/admin/perfumes/${slug}`,
       }))
@@ -105,7 +112,7 @@ function rank(counts: Map<string, number>, label: (subject: string) => string, h
     .map(([subject, amount]) => ({ label: label(subject), count: amount, href: href(subject) }));
 }
 
-function shopGap(perfume: Perfume) {
+function shopGap(perfume: AdminPerfume) {
   if (perfume.shops.length === 0) return "بدون فروشگاه";
   if (perfume.shops.some((shop) => !shop.stockConfirmed)) return "موجودی تأیید نشده";
   const stale = perfume.shops.some((shop) => {

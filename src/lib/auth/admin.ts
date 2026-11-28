@@ -1,9 +1,8 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
-import { currentUser } from "@/lib/auth/current";
 import { firstSectionHref, parseAccess, type AdminSection } from "@/lib/auth/sections";
-import { db } from "@/prisma/db";
+import { loadSessionAccount } from "@/lib/auth/session-account";
 
 export type AdminIdentity = {
   id: number;
@@ -12,11 +11,9 @@ export type AdminIdentity = {
 };
 
 export const requireAdmin = cache(async function requireAdmin(): Promise<AdminIdentity | null> {
-  const user = await currentUser();
-  if (!user) return null;
-  const row = await db.orm.aroma.User.where((item) => item.id.eq(user.id)).select("id", "name", "role", "access", "active").first();
-  if (!row || !row.active || row.role !== "admin") return null;
-  return { id: row.id, name: row.name, sections: parseAccess(row.access) };
+  const account = await loadSessionAccount();
+  if (!account || account.role !== "admin") return null;
+  return { id: account.id, name: account.name, sections: parseAccess(account.access) };
 });
 
 export async function requireSection(section: AdminSection) {

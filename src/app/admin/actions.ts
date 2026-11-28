@@ -1,11 +1,14 @@
 "use server";
 
+import { or } from "@prisma/orm-postgres/orm-client";
 import { revalidatePath } from "next/cache";
+import { afterCatalogMutation } from "@/lib/admin/after-catalog-mutation";
 import { readBrandPins, writeBrandPins } from "@/lib/admin/brand-pins";
 import { parsePerfumeInput, type PerfumeInput } from "@/lib/admin/perfume-input";
+import type { PerfumeFormOption } from "@/lib/admin/perfume-form-types";
 import { requireSection } from "@/lib/auth/admin";
 import { catalogStoreStatus, loadCatalog } from "@/lib/catalog-server";
-import { allBrands, allPerfumes, allShops, brandByName, seedSnapshot } from "@/lib/catalog";
+import { allBrands, allPerfumes, brandByName, seedSnapshot } from "@/lib/catalog";
 import type { Perfume } from "@/lib/types";
 import { db } from "@/prisma/db";
 
@@ -15,8 +18,25 @@ function denied(): ActionResult {
   return { ok: false, error: "به مدیریت دسترسی نداری." };
 }
 
-function publish() {
-  revalidatePath("/", "layout");
+type PublishKind = "catalog" | "brand" | "shop";
+
+function publish(kind: PublishKind = "catalog") {
+  afterCatalogMutation();
+  revalidatePath("/admin", "layout");
+  revalidatePath("/");
+  if (kind === "catalog") {
+    revalidatePath("/brands", "layout");
+    revalidatePath("/price", "layout");
+    revalidatePath("/perfume", "layout");
+    revalidatePath("/guide");
+    return;
+  }
+  if (kind === "brand") {
+    revalidatePath("/brands", "layout");
+    revalidatePath("/perfume", "layout");
+    return;
+  }
+  revalidatePath("/price", "layout");
 }
 
 async function writePerfume(perfume: Perfume) {
@@ -40,6 +60,54 @@ async function writePerfume(perfume: Perfume) {
   return { ok: true as const, slug: perfume.slug };
 }
 
+/** Async similar-perfume search for the admin form (avoids shipping the full peer list). */
+export async function searchPerfumePeers(query: string, exclude?: string): Promise<PerfumeFormOption[]> {
+  const admin = await requireSection("perfumes");
+  if (!admin) return [];
+  const needle = foldPeerQuery(query);
+  if (needle.length < 1) return [];
+  const pattern = `%${escapeIlike(needle)}%`;
+  try {
+    const [brands, rows] = await Promise.all([
+      db.orm.aroma.CatalogBrand.select("slug", "nameFa").all(),
+      db.orm.aroma.CatalogPerfume.where((row) => or(row.nameFa.ilike(pattern), row.nameEn.ilike(pattern), row.slug.ilike(pattern)))
+        .select("slug", "nameFa", "brandSlug")
+        .limit(12)
+        .all(),
+    ]);
+    const brandName = new Map(brands.map((brand) => [brand.slug, brand.nameFa]));
+    return rows
+      .filter((row) => row.slug !== exclude)
+      .map((row) => {
+        const brand = brandName.get(row.brandSlug) ?? "";
+        const label = brand ? `${row.nameFa}، ${brand}` : row.nameFa;
+        return {
+          value: row.slug,
+          label,
+          haystack: foldPeerQuery(`${row.nameFa} ${brand} ${row.slug}`),
+        };
+      });
+  } catch (error) {
+    console.error(error);
+    return [];
+  }
+}
+
+function foldPeerQuery(value: string) {
+  return value
+    .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
+    .replace(/[يى]/g, "ی")
+    .replace(/ك/g, "ک")
+    .replace(/\u200c/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
+function escapeIlike(value: string) {
+  return value.replace(/[\\%_]/g, (char) => `\\${char}`);
+}
+
 export async function savePerfume(input: PerfumeInput, slugLocked?: string): Promise<ActionResult> {
   if (!(await requireSection("perfumes"))) return denied();
   if ((await catalogStoreStatus()) !== "ready") {
@@ -51,9 +119,12 @@ export async function savePerfume(input: PerfumeInput, slugLocked?: string): Pro
   if ("error" in parsed) return { ok: false, error: parsed.error };
 
   const previous = slugLocked ? allPerfumes().find((perfume) => perfume.slug === slugLocked) : undefined;
-  const perfume = {
+  const perfume: Perfume = {
     ...parsed.value,
     shops: previous?.shops ?? [],
+    ...(previous?.remindsOf?.length ? { remindsOf: previous.remindsOf } : {}),
+    ...(previous?.family ? { family: previous.family } : {}),
+    ...(previous?.sourceUrl ? { sourceUrl: previous.sourceUrl } : {}),
   };
   try {
     return await writePerfume(perfume);
@@ -187,7 +258,7 @@ export async function createBrand(input: {
       instagram: fields.instagram,
       active: true,
     });
-    publish();
+    publish("brand");
     return { ok: true, slug };
   } catch (error) {
     console.error(error);
@@ -225,7 +296,8 @@ export async function updateBrand(input: {
       instagram: fields.instagram,
       active: fields.active,
     });
-    if (current.nameFa !== fields.nameFa) {
+    const renamed = current.nameFa !== fields.nameFa;
+    if (renamed) {
       const rows = await db.orm.aroma.CatalogPerfume.where((row) => row.brandSlug.eq(slug)).all();
       for (const row of rows) {
         const perfume = JSON.parse(row.document) as Perfume;
@@ -236,7 +308,7 @@ export async function updateBrand(input: {
         });
       }
     }
-    publish();
+    publish(renamed ? "catalog" : "brand");
     return { ok: true, slug };
   } catch (error) {
     console.error(error);
@@ -290,13 +362,14 @@ export async function createShop(input: {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return { ok: false, error: "اسلاگ فروشگاه فقط حرف کوچک، عدد و خط تیره باشد." };
   const fields = readShopFields({ ...input, active: true });
   if (!fields.ok) return fields;
-  await loadCatalog();
-  if (allShops().some((shop) => shop.slug === slug || shop.nameFa === fields.nameFa)) {
-    return { ok: false, error: "این فروشگاه قبلاً هست." };
-  }
+  const [sameSlug, sameName, stored] = await Promise.all([
+    db.orm.aroma.CatalogShop.where((row) => row.slug.eq(slug)).select("slug").first(),
+    db.orm.aroma.CatalogShop.where((row) => row.nameFa.eq(fields.nameFa)).select("slug").first(),
+    db.orm.aroma.CatalogPerfume.select("slug").limit(1).first(),
+  ]);
+  if (sameSlug || sameName) return { ok: false, error: "این فروشگاه قبلاً هست." };
   try {
-    const stored = await db.orm.aroma.CatalogPerfume.select("slug").all();
-    if (stored.length === 0) return { ok: false, error: "اول کاتالوگ اولیه را منتشر کن." };
+    if (!stored) return { ok: false, error: "اول کاتالوگ اولیه را منتشر کن." };
     await db.orm.aroma.CatalogShop.create({
       slug,
       nameFa: fields.nameFa,
@@ -308,8 +381,10 @@ export async function createShop(input: {
       phone: fields.phone,
       city: fields.city,
       active: true,
+      kind: "online",
+      ingestChannel: "manual",
     });
-    publish();
+    publish("shop");
     return { ok: true, slug };
   } catch (error) {
     console.error(error);
@@ -333,12 +408,12 @@ export async function updateShop(input: {
   const slug = typeof input.slug === "string" ? input.slug : "";
   const fields = readShopFields(input);
   if (!fields.ok) return fields;
-  await loadCatalog();
-  const current = allShops().find((shop) => shop.slug === slug);
+  const [current, sameName] = await Promise.all([
+    db.orm.aroma.CatalogShop.where((row) => row.slug.eq(slug)).select("slug", "nameFa").first(),
+    db.orm.aroma.CatalogShop.where((row) => row.nameFa.eq(fields.nameFa)).select("slug").first(),
+  ]);
   if (!current) return { ok: false, error: "این فروشگاه در فهرست نیست." };
-  if (allShops().some((shop) => shop.slug !== slug && shop.nameFa === fields.nameFa)) {
-    return { ok: false, error: "فروشگاه دیگری با این نام فارسی هست." };
-  }
+  if (sameName && sameName.slug !== slug) return { ok: false, error: "فروشگاه دیگری با این نام فارسی هست." };
   try {
     await db.orm.aroma.CatalogShop.where((row) => row.slug.eq(slug)).update({
       nameFa: fields.nameFa,
@@ -351,7 +426,8 @@ export async function updateShop(input: {
       city: fields.city,
       active: fields.active,
     });
-    if (current.nameFa !== fields.nameFa) {
+    const renamed = current.nameFa !== fields.nameFa;
+    if (renamed) {
       const rows = await db.orm.aroma.CatalogPerfume.all();
       const now = new Date().toISOString();
       for (const row of rows) {
@@ -365,7 +441,7 @@ export async function updateShop(input: {
         });
       }
     }
-    publish();
+    publish(renamed ? "catalog" : "shop");
     return { ok: true, slug };
   } catch (error) {
     console.error(error);
@@ -377,12 +453,11 @@ export async function setShopActive(input: { slug?: unknown; active?: unknown })
   if (!(await requireSection("shops"))) return denied();
   const slug = typeof input.slug === "string" ? input.slug : "";
   const active = input.active === true;
-  await loadCatalog();
-  const current = allShops().find((shop) => shop.slug === slug);
+  const current = await db.orm.aroma.CatalogShop.where((row) => row.slug.eq(slug)).select("slug").first();
   if (!current) return { ok: false, error: "این فروشگاه در فهرست نیست." };
   try {
     await db.orm.aroma.CatalogShop.where((row) => row.slug.eq(slug)).update({ active });
-    publish();
+    publish("shop");
     return { ok: true, slug };
   } catch (error) {
     console.error(error);
@@ -416,7 +491,7 @@ export async function setBrandActive(input: { slug?: unknown; active?: unknown }
     const current = await db.orm.aroma.CatalogBrand.where((row) => row.slug.eq(slug)).select("slug").first();
     if (!current) return { ok: false, error: "این برند در کاتالوگ نیست." };
     await db.orm.aroma.CatalogBrand.where((row) => row.slug.eq(slug)).update({ active });
-    publish();
+    publish("brand");
     revalidatePath("/admin/brands");
     return { ok: true, slug };
   } catch (error) {

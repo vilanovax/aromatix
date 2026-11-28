@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { AccordMark } from "@/components/AccordMark";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,11 +10,11 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { SearchInput } from "@/components/ui/search-input";
 import { Select } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import type { PerfumeSort } from "@/lib/admin/perfume-desk";
 import { cn, faNum } from "@/lib/format";
 import type { Accord } from "@/lib/types";
 
 const VIEW_KEY = "aroma-admin-perfume-view";
-const SORT_KEY = "aroma-admin-perfume-sort";
 
 const VIEWS = [
   { id: "grid", label: "گرید" },
@@ -31,7 +31,6 @@ const SORTS = [
 ] as const;
 
 type View = (typeof VIEWS)[number]["id"];
-type Sort = (typeof SORTS)[number]["id"];
 
 export type PerfumeIssue = {
   label: string;
@@ -54,56 +53,88 @@ export type PerfumeBrand = {
   nameFa: string;
 };
 
-export function PerfumeIndex({ rows, brands, brand = "" }: { rows: PerfumeRow[]; brands: PerfumeBrand[]; brand?: string }) {
+export function PerfumeIndex({
+  rows,
+  brands,
+  brand = "",
+  query = "",
+  sort = "name",
+  openOnly = false,
+  page = 1,
+  pages = 1,
+  filteredCount,
+  perfumeCount,
+  openCount,
+}: {
+  rows: PerfumeRow[];
+  brands: PerfumeBrand[];
+  brand?: string;
+  query?: string;
+  sort?: PerfumeSort;
+  openOnly?: boolean;
+  page?: number;
+  pages?: number;
+  filteredCount: number;
+  perfumeCount: number;
+  openCount: number;
+}) {
   const router = useRouter();
-  const [query, setQuery] = useState("");
+  const [pending, startTransition] = useTransition();
   const [view, setView] = useState<View>("grid");
-  const [sort, setSort] = useState<Sort>("name");
-  const [openOnly, setOpenOnly] = useState(false);
   const [stored, setStored] = useState(false);
-  const [picked, setPicked] = useState(brand);
-  const openCount = rows.filter((row) => row.issues.length > 0).length;
-  const brandName = brands.find((item) => item.slug === picked)?.nameFa ?? "";
+  const [draftQuery, setDraftQuery] = useState(query);
 
   useEffect(() => {
     const storedView = localStorage.getItem(VIEW_KEY);
-    const storedSort = localStorage.getItem(SORT_KEY);
     if (storedView === "grid" || storedView === "simple" || storedView === "expanded") setView(storedView);
-    if (SORTS.some((item) => item.id === storedSort)) setSort(storedSort as Sort);
     setStored(true);
   }, []);
 
   useEffect(() => {
     if (!stored) return;
     localStorage.setItem(VIEW_KEY, view);
-    localStorage.setItem(SORT_KEY, sort);
-  }, [stored, view, sort]);
+  }, [stored, view]);
 
   useEffect(() => {
-    setPicked(brands.some((item) => item.slug === brand) ? brand : "");
-  }, [brand, brands]);
+    if (pending) return;
+    setDraftQuery(query);
+  }, [query, pending]);
 
-  function chooseBrand(next: string) {
-    setPicked(next);
-    router.replace(next ? `/admin/perfumes?brand=${encodeURIComponent(next)}` : "/admin/perfumes", { scroll: false });
+  useEffect(() => {
+    if (draftQuery === query) return;
+    const handle = window.setTimeout(() => {
+      navigate({ q: draftQuery, page: 1 });
+    }, 250);
+    return () => window.clearTimeout(handle);
+    // Intentional: debounce only on draft text; navigate reads latest filters from closure.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draftQuery, query]);
+
+  function navigate(next: { brand?: string; q?: string; sort?: string; open?: boolean; page?: number }) {
+    const params = new URLSearchParams();
+    const nextBrand = next.brand ?? brand;
+    const nextQuery = next.q ?? draftQuery;
+    const nextSort = next.sort ?? sort;
+    const nextOpen = next.open ?? openOnly;
+    const nextPage = next.page ?? page;
+    if (nextBrand) params.set("brand", nextBrand);
+    if (nextQuery.trim()) params.set("q", nextQuery.trim());
+    if (nextSort !== "name") params.set("sort", nextSort);
+    if (nextOpen) params.set("open", "1");
+    if (nextPage > 1) params.set("page", String(nextPage));
+    const href = params.size > 0 ? `/admin/perfumes?${params.toString()}` : "/admin/perfumes";
+    startTransition(() => {
+      router.replace(href, { scroll: false });
+    });
   }
 
-  const visible = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    const filtered = rows.filter((row) => {
-      if (brandName && row.brand !== brandName) return false;
-      if (openOnly && row.issues.length === 0) return false;
-      if (!needle) return true;
-      return [row.nameFa, row.nameEn, row.brand, row.slug].some((value) => value.toLowerCase().includes(needle));
-    });
-    return [...filtered].sort((a, b) => compareRows(a, b, sort));
-  }, [brandName, openOnly, query, rows, sort]);
+  const filtered = Boolean(query.trim() || openOnly || brand);
 
   return (
-    <div className="mt-5">
+    <div className={cn("mt-5", pending && "opacity-80")}>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
-          <SearchInput value={query} onChange={setQuery} placeholder="نام، برند یا اسلاگ" aria-label="جستجو در عطرها" />
+          <SearchInput value={draftQuery} onChange={setDraftQuery} placeholder="نام، برند یا اسلاگ" aria-label="جستجو در عطرها" />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Tabs value={view} defaultValue="grid" onValueChange={(next) => setView(next as View)}>
@@ -116,15 +147,21 @@ export function PerfumeIndex({ rows, brands, brand = "" }: { rows: PerfumeRow[];
             </TabsList>
           </Tabs>
           {openCount > 0 ? (
-            <Button type="button" size="sm" variant={openOnly ? "default" : "outline"} aria-pressed={openOnly} onClick={() => setOpenOnly((value) => !value)}>
+            <Button
+              type="button"
+              size="sm"
+              variant={openOnly ? "default" : "outline"}
+              aria-pressed={openOnly}
+              onClick={() => navigate({ open: !openOnly, page: 1 })}
+            >
               موارد باز
             </Button>
           ) : null}
           <div className="min-w-0 flex-1 sm:w-40 sm:flex-none">
             <Select
               aria-label="برند"
-              value={brandName ? picked : ""}
-              onChange={(event) => chooseBrand(event.target.value)}
+              value={brand}
+              onChange={(event) => navigate({ brand: event.target.value, page: 1 })}
               options={[{ value: "", label: "همهٔ برندها" }, ...brands.map((item) => ({ value: item.slug, label: item.nameFa }))]}
             />
           </div>
@@ -132,26 +169,26 @@ export function PerfumeIndex({ rows, brands, brand = "" }: { rows: PerfumeRow[];
             <Select
               aria-label="مرتب‌سازی"
               value={sort}
-              onChange={(event) => setSort(event.target.value as Sort)}
+              onChange={(event) => navigate({ sort: event.target.value, page: 1 })}
               options={SORTS.map((item) => ({ value: item.id, label: item.label }))}
             />
           </div>
         </div>
       </div>
 
-      {query.trim() || openOnly || brandName ? (
+      {filtered ? (
         <p className="mt-3 text-label text-muted-foreground">
-          {faNum(visible.length)} از {faNum(rows.length)}
-          {brandName ? ` · ${brandName}` : ""}
+          {faNum(filteredCount)} از {faNum(perfumeCount)}
+          {brand ? ` · ${brands.find((item) => item.slug === brand)?.nameFa ?? brand}` : ""}
         </p>
       ) : null}
 
-      {visible.length === 0 ? (
+      {filteredCount === 0 ? (
         <EmptyState
           className="mt-3"
           title={
-            brandName && !query.trim() && !openOnly
-              ? `عطری از ${brandName} در این فهرست نیست`
+            brand && !query.trim() && !openOnly
+              ? `عطری از ${brands.find((item) => item.slug === brand)?.nameFa ?? brand} در این فهرست نیست`
               : openOnly && !query.trim()
                 ? "مورد بازی در این فهرست نیست"
                 : "با این عبارت عطری نیست"
@@ -159,7 +196,7 @@ export function PerfumeIndex({ rows, brands, brand = "" }: { rows: PerfumeRow[];
         />
       ) : view === "simple" ? (
         <ul className="mt-3 divide-y divide-border overflow-hidden rounded-surface border border-border bg-card">
-          {visible.map((row) => (
+          {rows.map((row) => (
             <li key={row.slug}>
               <SimpleRow row={row} />
             </li>
@@ -167,13 +204,33 @@ export function PerfumeIndex({ rows, brands, brand = "" }: { rows: PerfumeRow[];
         </ul>
       ) : (
         <ul className={view === "grid" ? "mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4" : "mt-3 grid gap-2 lg:grid-cols-2"}>
-          {visible.map((row) => (
+          {rows.map((row) => (
             <li key={row.slug} className="min-w-0">
               {view === "grid" ? <GridCard row={row} /> : <ExpandedCard row={row} />}
             </li>
           ))}
         </ul>
       )}
+
+      {pages > 1 ? (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-label text-muted-foreground">
+            صفحه {faNum(page)} از {faNum(pages)}
+          </p>
+          <div className="flex gap-2">
+            {page > 1 ? (
+              <Button type="button" variant="outline" size="md" onClick={() => navigate({ page: page - 1 })}>
+                قبلی
+              </Button>
+            ) : null}
+            {page < pages ? (
+              <Button type="button" variant="outline" size="md" onClick={() => navigate({ page: page + 1 })}>
+                بعدی
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -235,27 +292,14 @@ function IssueChips({ slug, issues, className }: { slug: string; issues: Perfume
       {issues.map((issue) => (
         <Link
           key={`${issue.part}-${issue.label}`}
-          href={issue.part === "shops" ? "/admin/shops" : `/admin/perfumes/${slug}#${issue.part}`}
-          className="inline-flex min-h-9 items-center"
+          href={issue.part === "shops" ? "/admin/shops/prices" : `/admin/perfumes/${slug}#${issue.part}`}
+          className="inline-flex min-h-11 items-center"
         >
-          <Badge variant="warning">{issue.label}</Badge>
+          <Badge variant="warning" className="rounded-full border border-border bg-muted px-2.5">
+            {issue.label}
+          </Badge>
         </Link>
       ))}
     </span>
   );
-}
-
-function compareRows(a: PerfumeRow, b: PerfumeRow, sort: Sort) {
-  if (sort === "brand") {
-    return a.brand.localeCompare(b.brand, "fa") || a.nameFa.localeCompare(b.nameFa, "fa");
-  }
-  if (sort === "price-desc" || sort === "price-asc") {
-    const missing = sort === "price-desc" ? Number.NEGATIVE_INFINITY : Number.POSITIVE_INFINITY;
-    const delta = (a.price ?? missing) - (b.price ?? missing);
-    return sort === "price-desc" ? -delta || a.nameFa.localeCompare(b.nameFa, "fa") : delta || a.nameFa.localeCompare(b.nameFa, "fa");
-  }
-  if (sort === "issues") {
-    return b.issues.length - a.issues.length || a.nameFa.localeCompare(b.nameFa, "fa");
-  }
-  return a.nameFa.localeCompare(b.nameFa, "fa");
 }

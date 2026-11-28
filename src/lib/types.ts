@@ -17,6 +17,10 @@ export type Note = {
 };
 
 export type OfferStock = "in_stock" | "out_of_stock" | "unknown";
+export type OfferCondition = "sealed" | "tester" | "decant" | "sample";
+export type ShopKind = "online" | "instagram" | "blogger" | "decant";
+export type IngestChannel = "bot" | "panel" | "manual";
+export type OfferSource = "bot" | "panel" | "admin" | "report";
 
 export type ShopOffer = {
   /** نام نمایشی فروشگاه. هویت پیشنهاد `shopSlug` است. */
@@ -30,6 +34,26 @@ export type ShopOffer = {
   stockConfirmed: boolean;
   stock?: OfferStock;
   href: string;
+  /** از لایهٔ نرمال Offer؛ در JSON قدیمی ممکن است نباشد. */
+  offerId?: number;
+  variantId?: number;
+  volumeMl?: number | null;
+  condition?: OfferCondition;
+  concentration?: string;
+  fillMl?: number;
+  sponsored?: boolean;
+  source?: OfferSource;
+  shopKind?: ShopKind;
+};
+
+export type ProductVariant = {
+  id: number;
+  perfumeSlug: string;
+  concentration: string;
+  volumeMl: number;
+  condition: OfferCondition;
+  fillMl: number;
+  skuKey: string;
 };
 
 /** لینک «یادآور این عطر» به یک مرجع در `references`. */

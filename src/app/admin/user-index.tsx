@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { revokeUserSessions, setUserActive, setUserRole, updateUserName } from "@/app/admin/user-actions";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -27,34 +27,75 @@ export type ManagedUser = {
 type SortId = "date" | "name";
 type Direction = "asc" | "desc";
 
-export function UserIndex({ rows, canGrant }: { rows: ManagedUser[]; canGrant: boolean }) {
+export function UserIndex({
+  rows,
+  canGrant,
+  query = "",
+  page = 1,
+  pages = 1,
+  filteredCount,
+  sort = "date",
+  direction = "desc",
+}: {
+  rows: ManagedUser[];
+  canGrant: boolean;
+  query?: string;
+  page?: number;
+  pages?: number;
+  filteredCount: number;
+  sort?: SortId;
+  direction?: Direction;
+}) {
   const router = useRouter();
-  const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<SortId>("date");
-  const [direction, setDirection] = useState<Direction>("desc");
+  const [pending, startTransition] = useTransition();
+  const [draftQuery, setDraftQuery] = useState(query);
   const [pendingId, setPendingId] = useState<number | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const visible = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    const filtered = needle
-      ? rows.filter((row) =>
-          [row.name, row.phone, row.role === "admin" ? "مدیر" : "عضو", row.active ? "فعال" : "غیرفعال"].some((value) =>
-            value.toLowerCase().includes(needle),
-          ),
-        )
-      : rows;
-    return [...filtered].sort((a, b) => compareUsers(a, b, sort, direction));
-  }, [direction, query, rows, sort]);
+
+  useEffect(() => {
+    if (pending) return;
+    setDraftQuery(query);
+  }, [query, pending]);
+
+  useEffect(() => {
+    if (draftQuery === query) return;
+    const handle = window.setTimeout(() => {
+      navigate({ q: draftQuery, page: 1 });
+    }, 250);
+    return () => window.clearTimeout(handle);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draftQuery, query]);
+
+  function navigate(next: { q?: string; page?: number; sort?: SortId; dir?: Direction }) {
+    const params = new URLSearchParams();
+    const nextQuery = next.q ?? draftQuery;
+    const nextSort = next.sort ?? sort;
+    const nextDir = next.dir ?? direction;
+    const nextPage = next.page ?? page;
+    if (nextQuery.trim()) params.set("q", nextQuery.trim());
+    if (nextSort !== "date") params.set("sort", nextSort);
+    if (!(nextSort === "date" && nextDir === "desc") && !(nextSort === "name" && nextDir === "asc")) {
+      params.set("dir", nextDir);
+    } else if (nextSort === "name" && nextDir === "desc") {
+      params.set("dir", nextDir);
+    } else if (nextSort === "date" && nextDir === "asc") {
+      params.set("dir", nextDir);
+    }
+    if (nextPage > 1) params.set("page", String(nextPage));
+    const href = params.size > 0 ? `/admin/users?${params.toString()}` : "/admin/users";
+    startTransition(() => {
+      router.replace(href, { scroll: false });
+    });
+  }
 
   function chooseSort(next: SortId) {
     if (next === sort) {
-      setDirection((current) => (current === "asc" ? "desc" : "asc"));
+      navigate({ sort: next, dir: direction === "asc" ? "desc" : "asc", page: 1 });
       return;
     }
-    setSort(next);
-    setDirection(next === "name" ? "asc" : "desc");
+    navigate({ sort: next, dir: next === "name" ? "asc" : "desc", page: 1 });
   }
 
   async function run(id: number, task: () => Promise<{ ok: true } | { ok: false; error: string }>) {
@@ -71,8 +112,8 @@ export function UserIndex({ rows, canGrant }: { rows: ManagedUser[]; canGrant: b
   }
 
   return (
-    <div className="mt-5">
-      <SearchInput value={query} onChange={setQuery} placeholder="نام، شماره یا نقش" aria-label="جستجو در کاربران" />
+    <div className={cn("mt-5", pending && "opacity-80")}>
+      <SearchInput value={draftQuery} onChange={setDraftQuery} placeholder="نام، شماره یا نقش" aria-label="جستجو در کاربران" />
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Button type="button" size="sm" variant={sort === "date" ? "default" : "outline"} onClick={() => chooseSort("date")}>
           تاریخ
@@ -81,17 +122,18 @@ export function UserIndex({ rows, canGrant }: { rows: ManagedUser[]; canGrant: b
           حروف
         </Button>
         <p className="text-sm text-muted-foreground">{sortHint(sort, direction)}</p>
+        {query.trim() ? <p className="text-sm text-muted-foreground">{faNum(filteredCount)} نتیجه</p> : null}
       </div>
       {error ? (
         <Alert variant="destructive" className="mt-3">
           {error}
         </Alert>
       ) : null}
-      {visible.length === 0 ? (
+      {filteredCount === 0 ? (
         <EmptyState className="mt-4" title={query.trim() ? "با این عبارت حسابی نیست" : "حسابی نیست"} />
       ) : (
         <ul className="mt-3 divide-y divide-border overflow-hidden rounded-surface border border-border bg-card">
-          {visible.map((row) => {
+          {rows.map((row) => {
             const busy = pendingId === row.id;
             const editing = editingId === row.id;
             return (
@@ -200,20 +242,27 @@ export function UserIndex({ rows, canGrant }: { rows: ManagedUser[]; canGrant: b
           })}
         </ul>
       )}
+      {pages > 1 ? (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-label text-muted-foreground">
+            صفحه {faNum(page)} از {faNum(pages)}
+          </p>
+          <div className="flex gap-2">
+            {page > 1 ? (
+              <Button type="button" variant="outline" size="md" onClick={() => navigate({ page: page - 1 })}>
+                قبلی
+              </Button>
+            ) : null}
+            {page < pages ? (
+              <Button type="button" variant="outline" size="md" onClick={() => navigate({ page: page + 1 })}>
+                بعدی
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
-}
-
-function compareUsers(a: ManagedUser, b: ManagedUser, sort: SortId, direction: Direction) {
-  const factor = direction === "asc" ? 1 : -1;
-  if (sort === "name") {
-    const byName = a.name.localeCompare(b.name, "fa");
-    if (byName !== 0) return byName * factor;
-    return b.joinedAt - a.joinedAt;
-  }
-  const byDate = a.joinedAt - b.joinedAt;
-  if (byDate !== 0) return byDate * factor;
-  return a.name.localeCompare(b.name, "fa");
 }
 
 function sortHint(sort: SortId, direction: Direction) {

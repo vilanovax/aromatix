@@ -12,13 +12,18 @@ export interface SidebarItemProps {
   active?: boolean;
   badge?: number | string;
   onClick?: React.MouseEventHandler<HTMLAnchorElement>;
+  onMouseEnter?: React.MouseEventHandler<HTMLAnchorElement>;
+  onFocus?: React.FocusEventHandler<HTMLAnchorElement>;
 }
 
-export function SidebarItem({ icon: Icon, label, href = "#", active, badge, onClick }: SidebarItemProps) {
+export function SidebarItem({ icon: Icon, label, href = "#", active, badge, onClick, onMouseEnter, onFocus }: SidebarItemProps) {
   return (
     <Link
       href={href}
       onClick={onClick}
+      onMouseEnter={onMouseEnter}
+      onFocus={onFocus}
+      prefetch
       aria-current={active ? "page" : undefined}
       className={cn(
         "flex items-center gap-2 rounded-md px-2.5 py-2 text-sm transition-colors",

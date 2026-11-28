@@ -12,6 +12,10 @@
       "model": "CatalogBrand",
       "namespace": "aroma"
     },
+    "CatalogOffer": {
+      "model": "CatalogOffer",
+      "namespace": "aroma"
+    },
     "CatalogPerfume": {
       "model": "CatalogPerfume",
       "namespace": "aroma"
@@ -24,12 +28,32 @@
       "model": "CatalogShop",
       "namespace": "aroma"
     },
+    "CatalogVariant": {
+      "model": "CatalogVariant",
+      "namespace": "aroma"
+    },
     "LearnArticle": {
       "model": "LearnArticle",
       "namespace": "aroma"
     },
     "LoginAttempt": {
       "model": "LoginAttempt",
+      "namespace": "aroma"
+    },
+    "OfferIngestLog": {
+      "model": "OfferIngestLog",
+      "namespace": "aroma"
+    },
+    "OfferMatchQueue": {
+      "model": "OfferMatchQueue",
+      "namespace": "aroma"
+    },
+    "PriceAlert": {
+      "model": "PriceAlert",
+      "namespace": "aroma"
+    },
+    "SellerApiKey": {
+      "model": "SellerApiKey",
       "namespace": "aroma"
     },
     "Session": {
@@ -191,6 +215,162 @@
               "table": "CatalogBrand"
             }
           },
+          "CatalogOffer": {
+            "fields": {
+              "active": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "checkedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "href": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "price": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "sellerSlug": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "source": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "OfferSource",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "sponsored": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "stock": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "OfferStockState",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "variantId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "seller": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "sellerSlug"
+                  ],
+                  "targetFields": [
+                    "slug"
+                  ]
+                },
+                "to": {
+                  "model": "CatalogShop",
+                  "namespace": "aroma"
+                }
+              },
+              "variant": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "variantId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "CatalogVariant",
+                  "namespace": "aroma"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "active": {
+                  "column": "active"
+                },
+                "checkedAt": {
+                  "column": "checkedAt"
+                },
+                "href": {
+                  "column": "href"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "price": {
+                  "column": "price"
+                },
+                "sellerSlug": {
+                  "column": "sellerSlug"
+                },
+                "source": {
+                  "column": "source"
+                },
+                "sponsored": {
+                  "column": "sponsored"
+                },
+                "stock": {
+                  "column": "stock"
+                },
+                "variantId": {
+                  "column": "variantId"
+                }
+              },
+              "namespaceId": "aroma",
+              "table": "CatalogOffer"
+            }
+          },
           "CatalogPerfume": {
             "fields": {
               "brandSlug": {
@@ -252,6 +432,21 @@
                   "model": "CatalogBrand",
                   "namespace": "aroma"
                 }
+              },
+              "variants": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "slug"
+                  ],
+                  "targetFields": [
+                    "perfumeSlug"
+                  ]
+                },
+                "to": {
+                  "model": "CatalogVariant",
+                  "namespace": "aroma"
+                }
               }
             },
             "storage": {
@@ -309,6 +504,13 @@
                   "kind": "scalar"
                 }
               },
+              "offerId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "perfumeSlug": {
                 "nullable": false,
                 "type": {
@@ -355,6 +557,13 @@
                   "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
+              },
+              "variantId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -389,6 +598,9 @@
                 "id": {
                   "column": "id"
                 },
+                "offerId": {
+                  "column": "offerId"
+                },
                 "perfumeSlug": {
                   "column": "perfumeSlug"
                 },
@@ -403,6 +615,9 @@
                 },
                 "userId": {
                   "column": "userId"
+                },
+                "variantId": {
+                  "column": "variantId"
                 }
               },
               "namespaceId": "aroma",
@@ -432,11 +647,37 @@
                   "kind": "scalar"
                 }
               },
+              "ingestChannel": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "IngestChannel",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
               "instagram": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
+                }
+              },
+              "kind": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ShopKind",
+                  "namespaceId": "public",
+                  "plane": "domain"
                 }
               },
               "nameEn": {
@@ -450,6 +691,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "ownerUserId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               },
@@ -482,7 +730,84 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "apiKeys": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "slug"
+                  ],
+                  "targetFields": [
+                    "sellerSlug"
+                  ]
+                },
+                "to": {
+                  "model": "SellerApiKey",
+                  "namespace": "aroma"
+                }
+              },
+              "ingestLogs": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "slug"
+                  ],
+                  "targetFields": [
+                    "sellerSlug"
+                  ]
+                },
+                "to": {
+                  "model": "OfferIngestLog",
+                  "namespace": "aroma"
+                }
+              },
+              "matchRows": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "slug"
+                  ],
+                  "targetFields": [
+                    "sellerSlug"
+                  ]
+                },
+                "to": {
+                  "model": "OfferMatchQueue",
+                  "namespace": "aroma"
+                }
+              },
+              "offers": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "slug"
+                  ],
+                  "targetFields": [
+                    "sellerSlug"
+                  ]
+                },
+                "to": {
+                  "model": "CatalogOffer",
+                  "namespace": "aroma"
+                }
+              },
+              "owner": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "ownerUserId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "aroma"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "active": {
@@ -494,14 +819,23 @@
                 "description": {
                   "column": "description"
                 },
+                "ingestChannel": {
+                  "column": "ingestChannel"
+                },
                 "instagram": {
                   "column": "instagram"
+                },
+                "kind": {
+                  "column": "kind"
                 },
                 "nameEn": {
                   "column": "nameEn"
                 },
                 "nameFa": {
                   "column": "nameFa"
+                },
+                "ownerUserId": {
+                  "column": "ownerUserId"
                 },
                 "phone": {
                   "column": "phone"
@@ -518,6 +852,140 @@
               },
               "namespaceId": "aroma",
               "table": "CatalogShop"
+            }
+          },
+          "CatalogVariant": {
+            "fields": {
+              "concentration": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "condition": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "OfferCondition",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "fillMl": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "perfumeSlug": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "skuKey": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "volumeMl": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "alerts": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "variantId"
+                  ]
+                },
+                "to": {
+                  "model": "PriceAlert",
+                  "namespace": "aroma"
+                }
+              },
+              "offers": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "variantId"
+                  ]
+                },
+                "to": {
+                  "model": "CatalogOffer",
+                  "namespace": "aroma"
+                }
+              },
+              "perfume": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "perfumeSlug"
+                  ],
+                  "targetFields": [
+                    "slug"
+                  ]
+                },
+                "to": {
+                  "model": "CatalogPerfume",
+                  "namespace": "aroma"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "concentration": {
+                  "column": "concentration"
+                },
+                "condition": {
+                  "column": "condition"
+                },
+                "fillMl": {
+                  "column": "fillMl"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "perfumeSlug": {
+                  "column": "perfumeSlug"
+                },
+                "skuKey": {
+                  "column": "skuKey"
+                },
+                "volumeMl": {
+                  "column": "volumeMl"
+                }
+              },
+              "namespaceId": "aroma",
+              "table": "CatalogVariant"
             }
           },
           "LearnArticle": {
@@ -650,6 +1118,456 @@
               },
               "namespaceId": "aroma",
               "table": "LoginAttempt"
+            }
+          },
+          "OfferIngestLog": {
+            "fields": {
+              "applied": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "detail": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "held": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "mode": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sellerSlug": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "skipped": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "source": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "OfferSource",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "unchanged": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "unmatched": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "seller": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "sellerSlug"
+                  ],
+                  "targetFields": [
+                    "slug"
+                  ]
+                },
+                "to": {
+                  "model": "CatalogShop",
+                  "namespace": "aroma"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "applied": {
+                  "column": "applied"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "detail": {
+                  "column": "detail"
+                },
+                "held": {
+                  "column": "held"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "mode": {
+                  "column": "mode"
+                },
+                "sellerSlug": {
+                  "column": "sellerSlug"
+                },
+                "skipped": {
+                  "column": "skipped"
+                },
+                "source": {
+                  "column": "source"
+                },
+                "unchanged": {
+                  "column": "unchanged"
+                },
+                "unmatched": {
+                  "column": "unmatched"
+                }
+              },
+              "namespaceId": "aroma",
+              "table": "OfferIngestLog"
+            }
+          },
+          "OfferMatchQueue": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "rawPayload": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "rawPerfume": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "reason": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "resolvedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "sellerSlug": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "MatchQueueStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              }
+            },
+            "relations": {
+              "seller": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "sellerSlug"
+                  ],
+                  "targetFields": [
+                    "slug"
+                  ]
+                },
+                "to": {
+                  "model": "CatalogShop",
+                  "namespace": "aroma"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "rawPayload": {
+                  "column": "rawPayload"
+                },
+                "rawPerfume": {
+                  "column": "rawPerfume"
+                },
+                "reason": {
+                  "column": "reason"
+                },
+                "resolvedAt": {
+                  "column": "resolvedAt"
+                },
+                "sellerSlug": {
+                  "column": "sellerSlug"
+                },
+                "status": {
+                  "column": "status"
+                }
+              },
+              "namespaceId": "aroma",
+              "table": "OfferMatchQueue"
+            }
+          },
+          "PriceAlert": {
+            "fields": {
+              "active": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "maxPrice": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "variantId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "aroma"
+                }
+              },
+              "variant": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "variantId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "CatalogVariant",
+                  "namespace": "aroma"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "active": {
+                  "column": "active"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "maxPrice": {
+                  "column": "maxPrice"
+                },
+                "userId": {
+                  "column": "userId"
+                },
+                "variantId": {
+                  "column": "variantId"
+                }
+              },
+              "namespaceId": "aroma",
+              "table": "PriceAlert"
+            }
+          },
+          "SellerApiKey": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "label": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "revokedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "sellerSlug": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tokenHash": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "seller": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "sellerSlug"
+                  ],
+                  "targetFields": [
+                    "slug"
+                  ]
+                },
+                "to": {
+                  "model": "CatalogShop",
+                  "namespace": "aroma"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "label": {
+                  "column": "label"
+                },
+                "revokedAt": {
+                  "column": "revokedAt"
+                },
+                "sellerSlug": {
+                  "column": "sellerSlug"
+                },
+                "tokenHash": {
+                  "column": "tokenHash"
+                }
+              },
+              "namespaceId": "aroma",
+              "table": "SellerApiKey"
             }
           },
           "Session": {
@@ -864,6 +1782,21 @@
               }
             },
             "relations": {
+              "ownedShops": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "ownerUserId"
+                  ]
+                },
+                "to": {
+                  "model": "CatalogShop",
+                  "namespace": "aroma"
+                }
+              },
               "perfumes": {
                 "cardinality": "1:N",
                 "on": {
@@ -876,6 +1809,21 @@
                 },
                 "to": {
                   "model": "UserPerfume",
+                  "namespace": "aroma"
+                }
+              },
+              "priceAlerts": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "PriceAlert",
                   "namespace": "aroma"
                 }
               },
@@ -1076,6 +2024,99 @@
       },
       "public": {
         "enum": {
+          "IngestChannel": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "bot",
+                "value": "bot"
+              },
+              {
+                "name": "panel",
+                "value": "panel"
+              },
+              {
+                "name": "manual",
+                "value": "manual"
+              }
+            ]
+          },
+          "MatchQueueStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "open",
+                "value": "open"
+              },
+              {
+                "name": "resolved",
+                "value": "resolved"
+              },
+              {
+                "name": "dismissed",
+                "value": "dismissed"
+              }
+            ]
+          },
+          "OfferCondition": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "sealed",
+                "value": "sealed"
+              },
+              {
+                "name": "tester",
+                "value": "tester"
+              },
+              {
+                "name": "decant",
+                "value": "decant"
+              },
+              {
+                "name": "sample",
+                "value": "sample"
+              }
+            ]
+          },
+          "OfferSource": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "bot",
+                "value": "bot"
+              },
+              {
+                "name": "panel",
+                "value": "panel"
+              },
+              {
+                "name": "admin",
+                "value": "admin"
+              },
+              {
+                "name": "report",
+                "value": "report"
+              }
+            ]
+          },
+          "OfferStockState": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "in_stock",
+                "value": "in_stock"
+              },
+              {
+                "name": "out_of_stock",
+                "value": "out_of_stock"
+              },
+              {
+                "name": "unknown",
+                "value": "unknown"
+              }
+            ]
+          },
           "ReportStatus": {
             "codecId": "pg/text@1",
             "members": [
@@ -1113,8 +2154,41 @@
                 "value": "shop"
               },
               {
+                "name": "out_of_stock",
+                "value": "out_of_stock"
+              },
+              {
+                "name": "wrong_price",
+                "value": "wrong_price"
+              },
+              {
+                "name": "wrong_match",
+                "value": "wrong_match"
+              },
+              {
                 "name": "other",
                 "value": "other"
+              }
+            ]
+          },
+          "ShopKind": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "online",
+                "value": "online"
+              },
+              {
+                "name": "instagram",
+                "value": "instagram"
+              },
+              {
+                "name": "blogger",
+                "value": "blogger"
+              },
+              {
+                "name": "decant",
+                "value": "decant"
               }
             ]
           },
@@ -1235,6 +2309,202 @@
               },
               "uniques": []
             },
+            "CatalogOffer": {
+              "checks": [
+                {
+                  "expression": "\"source\" IN ('bot', 'panel', 'admin', 'report')",
+                  "name": "CatalogOffer_source_check_c293eee4",
+                  "prefix": "CatalogOffer_source_check"
+                },
+                {
+                  "expression": "\"stock\" IN ('in_stock', 'out_of_stock', 'unknown')",
+                  "name": "CatalogOffer_stock_check_64ab9cf5",
+                  "prefix": "CatalogOffer_stock_check"
+                }
+              ],
+              "columns": {
+                "active": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "checkedAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "href": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "price": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "sellerSlug": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "source": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "admin"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "OfferSource",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "sponsored": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "stock": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "unknown"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "OfferStockState",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "variantId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "CatalogOffer_sellerSlug_idx_daaa2136"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "sellerSlug"
+                    ],
+                    "namespaceId": "aroma",
+                    "tableName": "CatalogOffer"
+                  },
+                  "target": {
+                    "columns": [
+                      "slug"
+                    ],
+                    "namespaceId": "aroma",
+                    "tableName": "CatalogShop"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "CatalogOffer_variantId_idx_e16bb45d"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "variantId"
+                    ],
+                    "namespaceId": "aroma",
+                    "tableName": "CatalogOffer"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "aroma",
+                    "tableName": "CatalogVariant"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "checkedAt"
+                  ],
+                  "name": "CatalogOffer_checkedAt_idx_c11795a9",
+                  "prefix": "CatalogOffer_checkedAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "sellerSlug",
+                    "active"
+                  ],
+                  "name": "CatalogOffer_sellerSlug_active_idx_836447d6",
+                  "prefix": "CatalogOffer_sellerSlug_active_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "sellerSlug"
+                  ],
+                  "name": "CatalogOffer_sellerSlug_idx_daaa2136",
+                  "prefix": "CatalogOffer_sellerSlug_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "variantId"
+                  ],
+                  "name": "CatalogOffer_variantId_idx_e16bb45d",
+                  "prefix": "CatalogOffer_variantId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "sellerSlug",
+                    "variantId"
+                  ]
+                }
+              ]
+            },
             "CatalogPerfume": {
               "columns": {
                 "brandSlug": {
@@ -1319,8 +2589,8 @@
                   "prefix": "CatalogReport_status_check"
                 },
                 {
-                  "expression": "\"topic\" IN ('price', 'identity', 'scent', 'shop', 'other')",
-                  "name": "CatalogReport_topic_check_14ecc761",
+                  "expression": "\"topic\" IN ('price', 'identity', 'scent', 'shop', 'out_of_stock', 'wrong_price', 'wrong_match', 'other')",
+                  "name": "CatalogReport_topic_check_52bbd964",
                   "prefix": "CatalogReport_topic_check"
                 }
               ],
@@ -1356,6 +2626,11 @@
                     "kind": "function"
                   },
                   "nullable": false
+                },
+                "offerId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
                 },
                 "perfumeSlug": {
                   "codecId": "pg/text@1",
@@ -1397,6 +2672,11 @@
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": true
+                },
+                "variantId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
                 }
               },
               "foreignKeys": [
@@ -1422,6 +2702,14 @@
                 }
               ],
               "indexes": [
+                {
+                  "columns": [
+                    "offerId"
+                  ],
+                  "name": "CatalogReport_offerId_idx_18de2758",
+                  "prefix": "CatalogReport_offerId_idx",
+                  "unique": false
+                },
                 {
                   "columns": [
                     "perfumeSlug"
@@ -1456,6 +2744,18 @@
               "uniques": []
             },
             "CatalogShop": {
+              "checks": [
+                {
+                  "expression": "\"ingestChannel\" IN ('bot', 'panel', 'manual')",
+                  "name": "CatalogShop_ingestChannel_check_666bd782",
+                  "prefix": "CatalogShop_ingestChannel_check"
+                },
+                {
+                  "expression": "\"kind\" IN ('online', 'instagram', 'blogger', 'decant')",
+                  "name": "CatalogShop_kind_check_798318b1",
+                  "prefix": "CatalogShop_kind_check"
+                }
+              ],
               "columns": {
                 "active": {
                   "codecId": "pg/bool@1",
@@ -1484,6 +2784,21 @@
                   },
                   "nullable": false
                 },
+                "ingestChannel": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "manual"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "IngestChannel",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
                 "instagram": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -1492,6 +2807,21 @@
                     "value": ""
                   },
                   "nullable": false
+                },
+                "kind": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "online"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ShopKind",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
                 },
                 "nameEn": {
                   "codecId": "pg/text@1",
@@ -1502,6 +2832,11 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "ownerUserId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
                 },
                 "phone": {
                   "codecId": "pg/text@1",
@@ -1536,14 +2871,173 @@
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "CatalogShop_ownerUserId_idx_f93ae154"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "ownerUserId"
+                    ],
+                    "namespaceId": "aroma",
+                    "tableName": "CatalogShop"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "aroma",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "kind"
+                  ],
+                  "name": "CatalogShop_kind_idx_c9ca668f",
+                  "prefix": "CatalogShop_kind_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "ownerUserId"
+                  ],
+                  "name": "CatalogShop_ownerUserId_idx_f93ae154",
+                  "prefix": "CatalogShop_ownerUserId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "slug"
                 ]
               },
               "uniques": []
+            },
+            "CatalogVariant": {
+              "checks": [
+                {
+                  "expression": "\"condition\" IN ('sealed', 'tester', 'decant', 'sample')",
+                  "name": "CatalogVariant_condition_check_f5096fe5",
+                  "prefix": "CatalogVariant_condition_check"
+                }
+              ],
+              "columns": {
+                "concentration": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "condition": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "sealed"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "OfferCondition",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "fillMl": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "perfumeSlug": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "skuKey": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "volumeMl": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "CatalogVariant_perfumeSlug_idx_cf34a880"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "perfumeSlug"
+                    ],
+                    "namespaceId": "aroma",
+                    "tableName": "CatalogVariant"
+                  },
+                  "target": {
+                    "columns": [
+                      "slug"
+                    ],
+                    "namespaceId": "aroma",
+                    "tableName": "CatalogPerfume"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "perfumeSlug"
+                  ],
+                  "name": "CatalogVariant_perfumeSlug_idx_cf34a880",
+                  "prefix": "CatalogVariant_perfumeSlug_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "skuKey"
+                  ]
+                },
+                {
+                  "columns": [
+                    "perfumeSlug",
+                    "concentration",
+                    "volumeMl",
+                    "condition",
+                    "fillMl"
+                  ]
+                }
+              ]
             },
             "LearnArticle": {
               "columns": {
@@ -1657,6 +3151,507 @@
                 ]
               },
               "uniques": []
+            },
+            "OfferIngestLog": {
+              "checks": [
+                {
+                  "expression": "\"source\" IN ('bot', 'panel', 'admin', 'report')",
+                  "name": "OfferIngestLog_source_check_c293eee4",
+                  "prefix": "OfferIngestLog_source_check"
+                }
+              ],
+              "columns": {
+                "applied": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "detail": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "held": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "mode": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "sellerSlug": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "skipped": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "source": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "bot"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "OfferSource",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "unchanged": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "unmatched": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "OfferIngestLog_sellerSlug_idx_daaa2136"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "sellerSlug"
+                    ],
+                    "namespaceId": "aroma",
+                    "tableName": "OfferIngestLog"
+                  },
+                  "target": {
+                    "columns": [
+                      "slug"
+                    ],
+                    "namespaceId": "aroma",
+                    "tableName": "CatalogShop"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "createdAt"
+                  ],
+                  "name": "OfferIngestLog_createdAt_idx_9575dbd7",
+                  "prefix": "OfferIngestLog_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "sellerSlug",
+                    "createdAt"
+                  ],
+                  "name": "OfferIngestLog_sellerSlug_createdAt_idx_0b93ec2c",
+                  "prefix": "OfferIngestLog_sellerSlug_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "sellerSlug"
+                  ],
+                  "name": "OfferIngestLog_sellerSlug_idx_daaa2136",
+                  "prefix": "OfferIngestLog_sellerSlug_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "OfferMatchQueue": {
+              "checks": [
+                {
+                  "expression": "\"status\" IN ('open', 'resolved', 'dismissed')",
+                  "name": "OfferMatchQueue_status_check_342b8d8d",
+                  "prefix": "OfferMatchQueue_status_check"
+                }
+              ],
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "rawPayload": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "rawPerfume": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "reason": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "resolvedAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true
+                },
+                "sellerSlug": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "open"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "MatchQueueStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "OfferMatchQueue_sellerSlug_idx_daaa2136"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "sellerSlug"
+                    ],
+                    "namespaceId": "aroma",
+                    "tableName": "OfferMatchQueue"
+                  },
+                  "target": {
+                    "columns": [
+                      "slug"
+                    ],
+                    "namespaceId": "aroma",
+                    "tableName": "CatalogShop"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "sellerSlug"
+                  ],
+                  "name": "OfferMatchQueue_sellerSlug_idx_daaa2136",
+                  "prefix": "OfferMatchQueue_sellerSlug_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "status",
+                    "createdAt"
+                  ],
+                  "name": "OfferMatchQueue_status_createdAt_idx_58610442",
+                  "prefix": "OfferMatchQueue_status_createdAt_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "PriceAlert": {
+              "columns": {
+                "active": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "maxPrice": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "userId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "variantId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "PriceAlert_userId_idx_a489d58a"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "aroma",
+                    "tableName": "PriceAlert"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "aroma",
+                    "tableName": "User"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "PriceAlert_variantId_idx_e16bb45d"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "variantId"
+                    ],
+                    "namespaceId": "aroma",
+                    "tableName": "PriceAlert"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "aroma",
+                    "tableName": "CatalogVariant"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "userId"
+                  ],
+                  "name": "PriceAlert_userId_idx_a489d58a",
+                  "prefix": "PriceAlert_userId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "variantId",
+                    "active"
+                  ],
+                  "name": "PriceAlert_variantId_active_idx_45348360",
+                  "prefix": "PriceAlert_variantId_active_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "variantId"
+                  ],
+                  "name": "PriceAlert_variantId_idx_e16bb45d",
+                  "prefix": "PriceAlert_variantId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "userId",
+                    "variantId"
+                  ]
+                }
+              ]
+            },
+            "SellerApiKey": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "label": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "revokedAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true
+                },
+                "sellerSlug": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "tokenHash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "SellerApiKey_sellerSlug_idx_daaa2136"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "sellerSlug"
+                    ],
+                    "namespaceId": "aroma",
+                    "tableName": "SellerApiKey"
+                  },
+                  "target": {
+                    "columns": [
+                      "slug"
+                    ],
+                    "namespaceId": "aroma",
+                    "tableName": "CatalogShop"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "sellerSlug"
+                  ],
+                  "name": "SellerApiKey_sellerSlug_idx_daaa2136",
+                  "prefix": "SellerApiKey_sellerSlug_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "tokenHash"
+                  ]
+                }
+              ]
             },
             "Session": {
               "columns": {
@@ -2025,6 +4020,48 @@
         "entries": {
           "table": {},
           "valueSet": {
+            "IngestChannel": {
+              "kind": "valueSet",
+              "values": [
+                "bot",
+                "panel",
+                "manual"
+              ]
+            },
+            "MatchQueueStatus": {
+              "kind": "valueSet",
+              "values": [
+                "open",
+                "resolved",
+                "dismissed"
+              ]
+            },
+            "OfferCondition": {
+              "kind": "valueSet",
+              "values": [
+                "sealed",
+                "tester",
+                "decant",
+                "sample"
+              ]
+            },
+            "OfferSource": {
+              "kind": "valueSet",
+              "values": [
+                "bot",
+                "panel",
+                "admin",
+                "report"
+              ]
+            },
+            "OfferStockState": {
+              "kind": "valueSet",
+              "values": [
+                "in_stock",
+                "out_of_stock",
+                "unknown"
+              ]
+            },
             "ReportStatus": {
               "kind": "valueSet",
               "values": [
@@ -2040,7 +4077,19 @@
                 "identity",
                 "scent",
                 "shop",
+                "out_of_stock",
+                "wrong_price",
+                "wrong_match",
                 "other"
+              ]
+            },
+            "ShopKind": {
+              "kind": "valueSet",
+              "values": [
+                "online",
+                "instagram",
+                "blogger",
+                "decant"
               ]
             },
             "UserRole": {
@@ -2056,7 +4105,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "dc8f454a74d56a754589f82df0c14cc1f7d81a589fa8f8f6a9ef08a737309938"
+    "storageHash": "22f813ad741e1bd5ffe5dc2725709d4ece60cbd7eaf52d77df360adf1b3f7219"
   },
   "capabilities": {
     "postgres": {

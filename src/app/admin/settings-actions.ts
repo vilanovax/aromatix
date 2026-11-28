@@ -20,7 +20,6 @@ function denied(): Result {
 function refresh() {
   revalidatePath("/admin/settings");
   revalidatePath("/admin/users");
-  revalidatePath("/admin", "layout");
 }
 
 export async function setGuideBudgets(input: unknown): Promise<Result> {
@@ -38,9 +37,9 @@ export async function setGuideBudgets(input: unknown): Promise<Result> {
       await db.orm.aroma.AppSetting.create({ key: BUDGET_SETTING_KEY, value });
     }
     refresh();
-    revalidatePath("/", "layout");
     revalidatePath("/guide");
     revalidatePath("/admin/reports");
+    revalidatePath("/");
     return { ok: true };
   } catch (error) {
     console.error(error);

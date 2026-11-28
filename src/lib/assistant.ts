@@ -13,6 +13,7 @@ import {
 import { budgetLabel, lowerBudget, smallestBudget } from "@/lib/budgets";
 import { faNum, joinFa } from "@/lib/format";
 import { findKnowledge } from "@/lib/knowledge";
+import { perfumeBriefLines } from "@/lib/perfume-ecosystem";
 import { findReference, normalizeAsk } from "@/lib/references";
 import type { Leaning, Perfume, Profile, Season } from "@/lib/types";
 
@@ -23,6 +24,7 @@ export type AskContext = {
 
 export type Reply =
   | { kind: "learn"; title: string; body: string; href?: string; hrefLabel?: string }
+  | { kind: "brief"; title: string; body: string; lines: string[]; href: string; hrefLabel: string }
   | { kind: "compare"; title: string; body: string; a: string; b: string }
   | { kind: "refine"; body: string }
   | { kind: "miss"; body: string };
@@ -135,14 +137,16 @@ export function respond(raw: string, profile: Profile | null, results: Perfume[]
 
   const named = findPerfume(text);
   if (named && !hasScene(text)) {
+    const lines = perfumeBriefLines(named);
     return {
       profile,
       reply: {
-        kind: "learn",
+        kind: "brief",
         title: `${named.nameFa}، ${named.brand}`,
         body: named.why,
-        href: `/perfume/${named.slug}`,
-        hrefLabel: `دیدن ${named.nameFa} و مشابه‌ها`,
+        lines,
+        href: `/perfume/${named.slug}?from=${encodeURIComponent("/")}&focus=ecosystem`,
+        hrefLabel: `کارت کامل ${named.nameFa}`,
       } as Reply,
     };
   }
@@ -431,20 +435,27 @@ function fitWhy(pick: Perfume, other: Perfume, profile: Profile) {
 }
 
 function similarReply(perfume: Perfume): Reply {
+  const lines = perfumeBriefLines(perfume).filter((line) => /رقیب|شبیه|اصلی|الهام/.test(line));
   const similars = perfume.similar.map((slug) => getPerfume(slug)).filter((item) => isPublicPerfume(item));
-  if (similars.length === 0) return { kind: "miss", body: "برای این عطر مشابهی در نمونه نیست." };
-  const body = similars
-    .map((item) => {
-      const shared = sharedAccordNames(perfume, item);
-      return shared.length > 0 ? `${item.nameFa}، هر دو ${joinFa(shared)} دارند` : item.nameFa;
-    })
-    .join("؛ ");
+  if (lines.length === 0 && similars.length === 0) {
+    return { kind: "miss", body: "برای این عطر مشابهی در نمونه نیست." };
+  }
+  const body =
+    lines.length > 0
+      ? lines.join(" ")
+      : similars
+          .map((item) => {
+            const shared = sharedAccordNames(perfume, item);
+            return shared.length > 0 ? `${item.nameFa}، هر دو ${joinFa(shared)} دارند` : item.nameFa;
+          })
+          .join("؛ ");
   return {
-    kind: "learn",
+    kind: "brief",
     title: `شبیه ${perfume.nameFa}`,
     body,
-    href: `/perfume/${similars[0].slug}`,
-    hrefLabel: `دیدن ${similars[0].nameFa}`,
+    lines: lines.length > 0 ? lines : [body],
+    href: `/perfume/${perfume.slug}?focus=ecosystem`,
+    hrefLabel: `اصل و رقیب‌های ${perfume.nameFa}`,
   };
 }
 

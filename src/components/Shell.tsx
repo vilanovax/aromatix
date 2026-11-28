@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { BookOpen, ChevronRight, LayoutGrid, UserRound } from "lucide-react";
+import { BookOpen, ChevronRight, LayoutGrid, Store, UserRound } from "lucide-react";
 import { Assistant } from "@/components/Assistant";
 import { Avatar } from "@/components/Avatar";
 import { Button } from "@/components/ui/button";
@@ -35,8 +35,8 @@ export function Shell({
   const { library, ready, compare } = useAroma();
   const { user } = useAccount();
   useEffect(() => {
-    const sections = new Set(["/", "/results", "/shelf", "/brands", "/learn", "/guide", "/browse", "/palette", "/layer", "/couple", "/how", "/compare"]);
-    if (sections.has(pathname) || pathname.startsWith("/reference/")) recordUsage("section_view", pathname);
+    const sections = new Set(["/", "/results", "/shelf", "/brands", "/learn", "/guide", "/browse", "/palette", "/layer", "/couple", "/how", "/compare", "/price"]);
+    if (sections.has(pathname) || pathname.startsWith("/reference/") || pathname.startsWith("/price/")) recordUsage("section_view", pathname);
     const perfume = pathname.match(/^\/perfume\/([^/?#]+)/);
     if (perfume) recordUsage("perfume_view", decodeURIComponent(perfume[1]));
     const brand = pathname.match(/^\/brands\/([^/?#]+)/);
@@ -50,6 +50,7 @@ export function Shell({
   const sparseChrome = !browse && !brand;
   const onBrands = pathname.startsWith("/brands");
   const onLearn = pathname.startsWith("/learn");
+  const onPrice = pathname === "/price" || pathname.startsWith("/price/");
   const onShelf = pathname === "/shelf";
   const shelfCount = ready && saved > 0 ? saved : 0;
 
@@ -91,6 +92,16 @@ export function Shell({
           {browse ? (
             <nav aria-label="میانبرهای سایت" className="justify-self-end">
               <div className="flex items-center gap-0.5 rounded-full border border-border bg-secondary/70 p-0.5">
+                <Button
+                  href="/price"
+                  variant={onPrice ? "default" : "ghost"}
+                  size="icon"
+                  aria-current={onPrice ? "page" : undefined}
+                  aria-label="قیمت عطر"
+                  className={cn("min-h-11 min-w-11 rounded-full!", !onPrice && "text-muted-foreground hover:text-foreground")}
+                >
+                  <Store strokeWidth={onPrice ? 2 : 1.5} />
+                </Button>
                 <Button
                   href="/brands"
                   variant={onBrands ? "default" : "ghost"}

@@ -72,13 +72,36 @@ export function Assistant({ quiet = false }: { quiet?: boolean }) {
           <Card className="sheet-panel mb-3 max-h-[38dvh] overflow-y-auto overscroll-contain !bg-secondary p-4" aria-live="polite">
             <div className="flex items-start justify-between gap-3">
               <p className="min-w-0 text-title font-semibold">
-                {reply.kind === "learn" || reply.kind === "compare" ? reply.title : "سنتیا"}
+                {reply.kind === "learn" || reply.kind === "compare" || reply.kind === "brief"
+                  ? reply.title
+                  : "سنتیا"}
               </p>
               <Button variant="ghost" onClick={() => setReply(null)} className="min-h-11 shrink-0 px-3">
                 بستن
               </Button>
             </div>
-            <p className="mt-2 text-pretty text-body">{reply.body}</p>
+            {reply.kind === "brief" ? (
+              <>
+                <p className="mt-2 text-pretty text-body">{reply.body}</p>
+                {reply.lines.length > 0 ? (
+                  <ul className="mt-3 flex flex-col gap-2">
+                    {reply.lines.map((line) => (
+                      <li key={line} className="text-pretty text-label text-muted-foreground">
+                        {line}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                <Link
+                  href={reply.href}
+                  className="mt-3 inline-flex min-h-11 items-center text-body font-semibold underline-offset-4 outline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+                >
+                  {reply.hrefLabel}
+                </Link>
+              </>
+            ) : (
+              <p className="mt-2 text-pretty text-body">{reply.body}</p>
+            )}
             {reply.kind === "refine" ? (
               <p className="mt-2 text-label text-muted-foreground">فهرست بالا با همین اصلاح چیده شد.</p>
             ) : null}

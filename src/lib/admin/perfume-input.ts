@@ -1,4 +1,5 @@
-import { OCCASIONS, SEASONS, brandByName } from "@/lib/catalog";
+import { brandByName } from "@/lib/catalog";
+import { OCCASIONS, SEASONS } from "@/lib/catalog-meta";
 import { inspirationIds, inspirationValue } from "@/lib/inspiration";
 import { referenceList } from "@/lib/references";
 import type { BottleShape, Perfume, Season } from "@/lib/types";
@@ -34,6 +35,10 @@ export type PerfumeInput = {
   shops?: unknown;
   confidence?: unknown;
   aliases?: unknown;
+  /** کف بازهٔ قیمت کاتالوگ، تومان. */
+  priceMin?: unknown;
+  /** سقف بازهٔ قیمت کاتالوگ، تومان. */
+  priceMax?: unknown;
 };
 
 function text(value: unknown, max: number) {
@@ -169,6 +174,15 @@ export function parsePerfumeInput(
   );
   const knownReferences = new Set(referenceList().map((item) => item.id));
   if (inspiredIds.some((id) => !knownReferences.has(id))) return { error: "عطرِ مرجع شناخته نشد." };
+
+  const priceMin = optionalToman(input.priceMin);
+  if (priceMin === false) return { error: "کف بازهٔ قیمت را به‌درستی بنویس." };
+  const priceMax = optionalToman(input.priceMax);
+  if (priceMax === false) return { error: "سقف بازهٔ قیمت را به‌درستی بنویس." };
+  if (priceMin != null && priceMax != null && priceMin > priceMax) {
+    return { error: "کف بازه نباید از سقف بیشتر باشد." };
+  }
+
   const perfume: Perfume = {
     slug,
     nameFa,
@@ -191,6 +205,8 @@ export function parsePerfumeInput(
     shops: [],
     confidence: Math.round(confidence * 100) / 100,
     aliases,
+    priceMin,
+    priceMax,
   };
   if (image) perfume.image = image;
   const perfumer = optionalText(input.perfumer, 80);
@@ -198,4 +214,12 @@ export function parsePerfumeInput(
   const inspired = inspirationValue(inspiredIds);
   if (inspired) perfume.inspiredBy = inspired;
   return { value: perfume };
+}
+
+/** تومان مثبت، یا null برای خالی. false یعنی ورودی خراب. */
+function optionalToman(value: unknown): number | null | false {
+  if (value == null || value === "") return null;
+  const parsed = typeof value === "number" ? value : typeof value === "string" ? Number(value) : NaN;
+  if (!Number.isFinite(parsed) || parsed <= 0 || parsed > 2_000_000_000) return false;
+  return Math.round(parsed);
 }

@@ -35,7 +35,7 @@ export function PerfumePhoto({
   perfume: Perfume;
   className?: string;
   imgClassName?: string;
-  sizes?: "hero" | "thumb";
+  sizes?: "hero" | "thumb" | "card";
   alt?: string;
   /** با ضربه یا کلیک، شیشه تمام‌صفحه باز می‌شود. */
   zoomable?: boolean;
@@ -69,7 +69,9 @@ export function PerfumePhoto({
   const imageClass = cn(
     sizes === "hero"
       ? "mx-auto h-full w-auto max-w-none object-contain scale-125 origin-center"
-      : "h-full w-full object-cover object-center",
+      : sizes === "card"
+        ? "h-full w-full object-contain scale-125 origin-center"
+        : "h-full w-full object-cover object-center",
     imgClassName,
   );
 

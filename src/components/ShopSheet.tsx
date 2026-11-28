@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Separator } from "@/components/ui/separator";
 import { getPerfume, shownOffers } from "@/lib/catalog";
+import { catalogPriceRangeLabel } from "@/lib/perfume-ecosystem";
 import { offerAvailability, offerStockLine } from "@/lib/offer-stock";
 import { cn, millionToman } from "@/lib/format";
 import { useAroma } from "@/lib/store";
@@ -56,7 +57,7 @@ export function ShopSheet() {
         </div>
 
         {shops.length === 0 ? (
-          <EmptyState className="mt-5" icon={Store} title="فروشگاه فعالی برای این عطر نیست" />
+          <ShopEmpty perfumeName={perfume.nameFa} rangeLabel={catalogPriceRangeLabel(perfume)} />
         ) : (
           <ul className="mt-2">
             {shops.map((shop, index) => (
@@ -98,6 +99,20 @@ export function ShopSheet() {
       </div>
     </div>
   );
+}
+
+function ShopEmpty({ perfumeName, rangeLabel }: { perfumeName: string; rangeLabel: string | null }) {
+  if (rangeLabel) {
+    return (
+      <div className="mt-5 rounded-surface border border-border bg-secondary p-4">
+        <p className="text-body font-semibold">{rangeLabel}</p>
+        <p className="mt-2 text-pretty text-label text-muted-foreground">
+          برای {perfumeName} در فروشگاه‌های منتخب قیمت به‌روز نیست؛ این فقط برآورد کاتالوگ است.
+        </p>
+      </div>
+    );
+  }
+  return <EmptyState className="mt-5" icon={Store} title="فروشگاه فعالی برای این عطر نیست" />;
 }
 
 function compareShops(a: ShopOffer, b: ShopOffer) {

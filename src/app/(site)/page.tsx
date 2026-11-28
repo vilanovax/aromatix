@@ -55,7 +55,7 @@ export default function HomePage() {
       const query = new URLSearchParams();
       query.set("from", "/");
       if (intent.cheaper) query.set("focus", "cheaper");
-      else if (intent.similar) query.set("focus", "similar");
+      else if (intent.similar) query.set("focus", "ecosystem");
       if (intent.occasion) query.set("occasion", intent.occasion);
       if (intent.season) query.set("season", intent.season);
       router.push(`/perfume/${intent.slug}?${query}`);

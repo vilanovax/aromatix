@@ -1,8 +1,9 @@
 import { interpretQuery } from "@/lib/assistant";
 import { listedPrice, matchBrand, perfumesByBrand, publishedPerfumes } from "@/lib/catalog";
-import { faNum, millionToman } from "@/lib/format";
+import { faNum, joinFa, millionToman } from "@/lib/format";
+import { inspirationIds } from "@/lib/inspiration";
 import { publishedEntries } from "@/lib/knowledge";
-import { findReference, normalizeAsk, referenceList, type ReferenceProfile } from "@/lib/references";
+import { findReference, getReference, normalizeAsk, referenceList, type ReferenceProfile } from "@/lib/references";
 import type { Perfume } from "@/lib/types";
 
 export type Suggestion = {
@@ -114,11 +115,20 @@ function perfumeSuggestion(perfume: Perfume): Suggestion {
 
 function perfumeLine(perfume: Perfume) {
   const bits = [perfume.brand];
+  const inspiration = inspirationLabel(perfume);
+  if (inspiration) bits.push(`الهام از ${inspiration}`);
   if (perfume.concentration) bits.push(perfume.concentration);
   if (perfume.volumeMl) bits.push(`${faNum(perfume.volumeMl)} میلی‌لیتر`);
   const price = listedPrice(perfume);
   if (price) bits.push(millionToman(price));
   return bits.join(" · ");
+}
+
+function inspirationLabel(perfume: Perfume) {
+  const names = inspirationIds(perfume.inspiredBy)
+    .map((id) => getReference(id)?.nameFa)
+    .filter((name): name is string => Boolean(name));
+  return names.length > 0 ? joinFa(names) : null;
 }
 
 function referenceSuggestion(reference: ReferenceProfile): Suggestion {

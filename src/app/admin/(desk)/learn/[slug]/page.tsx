@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArticleEditor } from "@/app/admin/article-editor";
+import { FormEditorFallback } from "@/app/admin/editor-fallbacks";
 import { articleViewCounts, loadArticleDesk } from "@/lib/knowledge-server";
 import { guardSection } from "@/lib/auth/admin";
+
+const ArticleEditor = dynamic(() => import("@/app/admin/article-editor").then((module) => module.ArticleEditor), {
+  loading: () => <FormEditorFallback />,
+});
 
 export const metadata: Metadata = { title: "ویرایش مقاله · مدیریت سنتیا" };
 

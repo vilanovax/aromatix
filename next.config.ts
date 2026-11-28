@@ -5,6 +5,9 @@ import { fileURLToPath } from "node:url";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   serverExternalPackages: ["sharp"],
+  experimental: {
+    optimizePackageImports: ["lucide-react"],
+  },
   agentRules: false,
   devIndicators: false,
   turbopack: {

@@ -1,32 +1,21 @@
 import { DEFAULT_BUDGET_MILLIONS, installBudgets } from "@/lib/budgets";
+import type { Brand } from "@/lib/catalog-meta";
 import { offerAvailability } from "@/lib/offer-stock";
 import type { Leaning, Perfume, ShopOffer } from "@/lib/types";
+
+export {
+  OCCASIONS,
+  REFERENCES,
+  SEASONS,
+  occasionLabel,
+  referenceLabel,
+  seasonShort,
+  type Brand,
+} from "@/lib/catalog-meta";
 
 const narsiso = "https://narsiso.com";
 const atrarya = "https://atrarya.com";
 const liliome = "https://liliome.com";
-
-export const OCCASIONS = [
-  { id: "night", label: "مهمانی شب" },
-  { id: "office", label: "محل کار" },
-  { id: "date", label: "قرار" },
-  { id: "daily", label: "هر روز" },
-  { id: "sport", label: "ورزش و فضای باز" },
-] as const;
-
-export const SEASONS = [
-  { id: "summer", label: "تابستان و گرما", short: "تابستان" },
-  { id: "winter", label: "زمستان و سرما", short: "زمستان" },
-  { id: "mild", label: "هوای معتدل", short: "هوای معتدل" },
-  { id: "all", label: "همهٔ فصل‌ها", short: "همهٔ فصل‌ها" },
-] as const;
-
-export const REFERENCES = [
-  { id: "sauvage", label: "ساواج" },
-  { id: "aventus", label: "اونتوس" },
-  { id: "angels", label: "آنجلز شیر" },
-  { id: "none", label: "هیچ‌کدام" },
-] as const;
 
 const seedPerfumes: Perfume[] = [
   {
@@ -474,17 +463,6 @@ const seedPerfumes: Perfume[] = [
   },
 ];
 
-export type Brand = {
-  slug: string;
-  nameFa: string;
-  nameEn: string;
-  description: string;
-  logo: string;
-  website: string;
-  instagram: string;
-  active: boolean;
-};
-
 export type Shop = {
   slug: string;
   nameFa: string;
@@ -496,6 +474,9 @@ export type Shop = {
   phone: string;
   city: string;
   active: boolean;
+  kind: import("@/lib/types").ShopKind;
+  ingestChannel: import("@/lib/types").IngestChannel;
+  ownerUserId?: number | null;
 };
 
 export type CatalogSnapshot = {
@@ -517,6 +498,8 @@ export const seedShops: Shop[] = [
     phone: "",
     city: "",
     active: true,
+    kind: "online",
+    ingestChannel: "manual",
   },
   {
     slug: "atrarya",
@@ -529,6 +512,8 @@ export const seedShops: Shop[] = [
     phone: "",
     city: "",
     active: true,
+    kind: "online",
+    ingestChannel: "manual",
   },
   {
     slug: "liliome",
@@ -541,6 +526,8 @@ export const seedShops: Shop[] = [
     phone: "",
     city: "",
     active: true,
+    kind: "online",
+    ingestChannel: "manual",
   },
 ];
 
@@ -920,14 +907,3 @@ export function performanceLabel(kind: "longevity" | "sillage", value: number) {
   return scale[value] ?? "";
 }
 
-export function referenceLabel(id: string | null) {
-  return REFERENCES.find((item) => item.id === id)?.label ?? null;
-}
-
-export function occasionLabel(id: string) {
-  return OCCASIONS.find((item) => item.id === id)?.label ?? id;
-}
-
-export function seasonShort(id: string) {
-  return SEASONS.find((item) => item.id === id)?.short ?? id;
-}

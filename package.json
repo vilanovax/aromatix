@@ -12,7 +12,8 @@
     "admin:seed": "tsx scripts/seed-admin.ts",
     "catalog:import-v16": "python3 scripts/import-catalog-v16.py",
     "catalog:import-v16:orm": "tsx scripts/import-catalog-v16.ts",
-    "catalog:update-images": "python3 scripts/update-perfume-images.py"
+    "catalog:update-images": "python3 scripts/update-perfume-images.py",
+    "offers:backfill": "tsx scripts/backfill-offers.ts"
   },
   "dependencies": {
     "@prisma/orm-postgres": "8.0.0-rc.17",

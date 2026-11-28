@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'dc8f454a74d56a754589f82df0c14cc1f7d81a589fa8f8f6a9ef08a737309938'>;
+  StorageHashBase<'22f813ad741e1bd5ffe5dc2725709d4ece60cbd7eaf52d77df360adf1b3f7219'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -247,6 +247,18 @@ export type FieldOutputTypes = {
       readonly slug: CodecTypes['pg/text@1']['output'];
       readonly website: CodecTypes['pg/text@1']['output'];
     };
+    readonly CatalogOffer: {
+      readonly active: CodecTypes['pg/bool@1']['output'];
+      readonly checkedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly href: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly price: CodecTypes['pg/int4@1']['output'];
+      readonly sellerSlug: CodecTypes['pg/text@1']['output'];
+      readonly source: 'bot' | 'panel' | 'admin' | 'report';
+      readonly sponsored: CodecTypes['pg/bool@1']['output'];
+      readonly stock: 'in_stock' | 'out_of_stock' | 'unknown';
+      readonly variantId: CodecTypes['pg/int4@1']['output'];
+    };
     readonly CatalogPerfume: {
       readonly brandSlug: CodecTypes['pg/text@1']['output'];
       readonly document: CodecTypes['pg/text@1']['output'];
@@ -260,23 +272,45 @@ export type FieldOutputTypes = {
       readonly body: CodecTypes['pg/text@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly offerId: CodecTypes['pg/int4@1']['output'] | null;
       readonly perfumeSlug: CodecTypes['pg/text@1']['output'];
       readonly resolvedAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
       readonly status: 'open' | 'fixed' | 'dismissed';
-      readonly topic: 'price' | 'identity' | 'scent' | 'shop' | 'other';
+      readonly topic:
+        | 'price'
+        | 'identity'
+        | 'scent'
+        | 'shop'
+        | 'out_of_stock'
+        | 'wrong_price'
+        | 'wrong_match'
+        | 'other';
       readonly userId: CodecTypes['pg/int4@1']['output'] | null;
+      readonly variantId: CodecTypes['pg/int4@1']['output'] | null;
     };
     readonly CatalogShop: {
       readonly active: CodecTypes['pg/bool@1']['output'];
       readonly city: CodecTypes['pg/text@1']['output'];
       readonly description: CodecTypes['pg/text@1']['output'];
+      readonly ingestChannel: 'bot' | 'panel' | 'manual';
       readonly instagram: CodecTypes['pg/text@1']['output'];
+      readonly kind: 'online' | 'instagram' | 'blogger' | 'decant';
       readonly nameEn: CodecTypes['pg/text@1']['output'];
       readonly nameFa: CodecTypes['pg/text@1']['output'];
+      readonly ownerUserId: CodecTypes['pg/int4@1']['output'] | null;
       readonly phone: CodecTypes['pg/text@1']['output'];
       readonly slug: CodecTypes['pg/text@1']['output'];
       readonly telegram: CodecTypes['pg/text@1']['output'];
       readonly website: CodecTypes['pg/text@1']['output'];
+    };
+    readonly CatalogVariant: {
+      readonly concentration: CodecTypes['pg/text@1']['output'];
+      readonly condition: 'sealed' | 'tester' | 'decant' | 'sample';
+      readonly fillMl: CodecTypes['pg/int4@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly perfumeSlug: CodecTypes['pg/text@1']['output'];
+      readonly skuKey: CodecTypes['pg/text@1']['output'];
+      readonly volumeMl: CodecTypes['pg/int4@1']['output'];
     };
     readonly LearnArticle: {
       readonly active: CodecTypes['pg/bool@1']['output'];
@@ -292,6 +326,45 @@ export type FieldOutputTypes = {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly id: CodecTypes['pg/int4@1']['output'];
       readonly phone: CodecTypes['pg/text@1']['output'];
+    };
+    readonly OfferIngestLog: {
+      readonly applied: CodecTypes['pg/int4@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly detail: CodecTypes['pg/text@1']['output'];
+      readonly held: CodecTypes['pg/int4@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly mode: CodecTypes['pg/text@1']['output'];
+      readonly sellerSlug: CodecTypes['pg/text@1']['output'];
+      readonly skipped: CodecTypes['pg/int4@1']['output'];
+      readonly source: 'bot' | 'panel' | 'admin' | 'report';
+      readonly unchanged: CodecTypes['pg/int4@1']['output'];
+      readonly unmatched: CodecTypes['pg/int4@1']['output'];
+    };
+    readonly OfferMatchQueue: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly rawPayload: CodecTypes['pg/text@1']['output'];
+      readonly rawPerfume: CodecTypes['pg/text@1']['output'];
+      readonly reason: CodecTypes['pg/text@1']['output'];
+      readonly resolvedAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+      readonly sellerSlug: CodecTypes['pg/text@1']['output'];
+      readonly status: 'open' | 'resolved' | 'dismissed';
+    };
+    readonly PriceAlert: {
+      readonly active: CodecTypes['pg/bool@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly maxPrice: CodecTypes['pg/int4@1']['output'];
+      readonly userId: CodecTypes['pg/int4@1']['output'];
+      readonly variantId: CodecTypes['pg/int4@1']['output'];
+    };
+    readonly SellerApiKey: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly label: CodecTypes['pg/text@1']['output'];
+      readonly revokedAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+      readonly sellerSlug: CodecTypes['pg/text@1']['output'];
+      readonly tokenHash: CodecTypes['pg/text@1']['output'];
     };
     readonly Session: {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -349,6 +422,18 @@ export type FieldInputTypes = {
       readonly slug: CodecTypes['pg/text@1']['input'];
       readonly website: CodecTypes['pg/text@1']['input'];
     };
+    readonly CatalogOffer: {
+      readonly active: CodecTypes['pg/bool@1']['input'];
+      readonly checkedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly href: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly price: CodecTypes['pg/int4@1']['input'];
+      readonly sellerSlug: CodecTypes['pg/text@1']['input'];
+      readonly source: 'bot' | 'panel' | 'admin' | 'report';
+      readonly sponsored: CodecTypes['pg/bool@1']['input'];
+      readonly stock: 'in_stock' | 'out_of_stock' | 'unknown';
+      readonly variantId: CodecTypes['pg/int4@1']['input'];
+    };
     readonly CatalogPerfume: {
       readonly brandSlug: CodecTypes['pg/text@1']['input'];
       readonly document: CodecTypes['pg/text@1']['input'];
@@ -362,23 +447,45 @@ export type FieldInputTypes = {
       readonly body: CodecTypes['pg/text@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly offerId: CodecTypes['pg/int4@1']['input'] | null;
       readonly perfumeSlug: CodecTypes['pg/text@1']['input'];
       readonly resolvedAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
       readonly status: 'open' | 'fixed' | 'dismissed';
-      readonly topic: 'price' | 'identity' | 'scent' | 'shop' | 'other';
+      readonly topic:
+        | 'price'
+        | 'identity'
+        | 'scent'
+        | 'shop'
+        | 'out_of_stock'
+        | 'wrong_price'
+        | 'wrong_match'
+        | 'other';
       readonly userId: CodecTypes['pg/int4@1']['input'] | null;
+      readonly variantId: CodecTypes['pg/int4@1']['input'] | null;
     };
     readonly CatalogShop: {
       readonly active: CodecTypes['pg/bool@1']['input'];
       readonly city: CodecTypes['pg/text@1']['input'];
       readonly description: CodecTypes['pg/text@1']['input'];
+      readonly ingestChannel: 'bot' | 'panel' | 'manual';
       readonly instagram: CodecTypes['pg/text@1']['input'];
+      readonly kind: 'online' | 'instagram' | 'blogger' | 'decant';
       readonly nameEn: CodecTypes['pg/text@1']['input'];
       readonly nameFa: CodecTypes['pg/text@1']['input'];
+      readonly ownerUserId: CodecTypes['pg/int4@1']['input'] | null;
       readonly phone: CodecTypes['pg/text@1']['input'];
       readonly slug: CodecTypes['pg/text@1']['input'];
       readonly telegram: CodecTypes['pg/text@1']['input'];
       readonly website: CodecTypes['pg/text@1']['input'];
+    };
+    readonly CatalogVariant: {
+      readonly concentration: CodecTypes['pg/text@1']['input'];
+      readonly condition: 'sealed' | 'tester' | 'decant' | 'sample';
+      readonly fillMl: CodecTypes['pg/int4@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly perfumeSlug: CodecTypes['pg/text@1']['input'];
+      readonly skuKey: CodecTypes['pg/text@1']['input'];
+      readonly volumeMl: CodecTypes['pg/int4@1']['input'];
     };
     readonly LearnArticle: {
       readonly active: CodecTypes['pg/bool@1']['input'];
@@ -394,6 +501,45 @@ export type FieldInputTypes = {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly id: CodecTypes['pg/int4@1']['input'];
       readonly phone: CodecTypes['pg/text@1']['input'];
+    };
+    readonly OfferIngestLog: {
+      readonly applied: CodecTypes['pg/int4@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly detail: CodecTypes['pg/text@1']['input'];
+      readonly held: CodecTypes['pg/int4@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly mode: CodecTypes['pg/text@1']['input'];
+      readonly sellerSlug: CodecTypes['pg/text@1']['input'];
+      readonly skipped: CodecTypes['pg/int4@1']['input'];
+      readonly source: 'bot' | 'panel' | 'admin' | 'report';
+      readonly unchanged: CodecTypes['pg/int4@1']['input'];
+      readonly unmatched: CodecTypes['pg/int4@1']['input'];
+    };
+    readonly OfferMatchQueue: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly rawPayload: CodecTypes['pg/text@1']['input'];
+      readonly rawPerfume: CodecTypes['pg/text@1']['input'];
+      readonly reason: CodecTypes['pg/text@1']['input'];
+      readonly resolvedAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
+      readonly sellerSlug: CodecTypes['pg/text@1']['input'];
+      readonly status: 'open' | 'resolved' | 'dismissed';
+    };
+    readonly PriceAlert: {
+      readonly active: CodecTypes['pg/bool@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly maxPrice: CodecTypes['pg/int4@1']['input'];
+      readonly userId: CodecTypes['pg/int4@1']['input'];
+      readonly variantId: CodecTypes['pg/int4@1']['input'];
+    };
+    readonly SellerApiKey: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly label: CodecTypes['pg/text@1']['input'];
+      readonly revokedAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
+      readonly sellerSlug: CodecTypes['pg/text@1']['input'];
+      readonly tokenHash: CodecTypes['pg/text@1']['input'];
     };
     readonly Session: {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -451,6 +597,18 @@ export type StorageColumnTypes = {
       readonly slug: CodecTypes['pg/text@1']['output'];
       readonly website: CodecTypes['pg/text@1']['output'];
     };
+    readonly CatalogOffer: {
+      readonly active: CodecTypes['pg/bool@1']['output'];
+      readonly checkedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly href: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly price: CodecTypes['pg/int4@1']['output'];
+      readonly sellerSlug: CodecTypes['pg/text@1']['output'];
+      readonly source: 'bot' | 'panel' | 'admin' | 'report';
+      readonly sponsored: CodecTypes['pg/bool@1']['output'];
+      readonly stock: 'in_stock' | 'out_of_stock' | 'unknown';
+      readonly variantId: CodecTypes['pg/int4@1']['output'];
+    };
     readonly CatalogPerfume: {
       readonly brandSlug: CodecTypes['pg/text@1']['output'];
       readonly document: CodecTypes['pg/text@1']['output'];
@@ -464,23 +622,45 @@ export type StorageColumnTypes = {
       readonly body: CodecTypes['pg/text@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly offerId: CodecTypes['pg/int4@1']['output'] | null;
       readonly perfumeSlug: CodecTypes['pg/text@1']['output'];
       readonly resolvedAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
       readonly status: 'open' | 'fixed' | 'dismissed';
-      readonly topic: 'price' | 'identity' | 'scent' | 'shop' | 'other';
+      readonly topic:
+        | 'price'
+        | 'identity'
+        | 'scent'
+        | 'shop'
+        | 'out_of_stock'
+        | 'wrong_price'
+        | 'wrong_match'
+        | 'other';
       readonly userId: CodecTypes['pg/int4@1']['output'] | null;
+      readonly variantId: CodecTypes['pg/int4@1']['output'] | null;
     };
     readonly CatalogShop: {
       readonly active: CodecTypes['pg/bool@1']['output'];
       readonly city: CodecTypes['pg/text@1']['output'];
       readonly description: CodecTypes['pg/text@1']['output'];
+      readonly ingestChannel: 'bot' | 'panel' | 'manual';
       readonly instagram: CodecTypes['pg/text@1']['output'];
+      readonly kind: 'online' | 'instagram' | 'blogger' | 'decant';
       readonly nameEn: CodecTypes['pg/text@1']['output'];
       readonly nameFa: CodecTypes['pg/text@1']['output'];
+      readonly ownerUserId: CodecTypes['pg/int4@1']['output'] | null;
       readonly phone: CodecTypes['pg/text@1']['output'];
       readonly slug: CodecTypes['pg/text@1']['output'];
       readonly telegram: CodecTypes['pg/text@1']['output'];
       readonly website: CodecTypes['pg/text@1']['output'];
+    };
+    readonly CatalogVariant: {
+      readonly concentration: CodecTypes['pg/text@1']['output'];
+      readonly condition: 'sealed' | 'tester' | 'decant' | 'sample';
+      readonly fillMl: CodecTypes['pg/int4@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly perfumeSlug: CodecTypes['pg/text@1']['output'];
+      readonly skuKey: CodecTypes['pg/text@1']['output'];
+      readonly volumeMl: CodecTypes['pg/int4@1']['output'];
     };
     readonly LearnArticle: {
       readonly active: CodecTypes['pg/bool@1']['output'];
@@ -496,6 +676,45 @@ export type StorageColumnTypes = {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly id: CodecTypes['pg/int4@1']['output'];
       readonly phone: CodecTypes['pg/text@1']['output'];
+    };
+    readonly OfferIngestLog: {
+      readonly applied: CodecTypes['pg/int4@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly detail: CodecTypes['pg/text@1']['output'];
+      readonly held: CodecTypes['pg/int4@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly mode: CodecTypes['pg/text@1']['output'];
+      readonly sellerSlug: CodecTypes['pg/text@1']['output'];
+      readonly skipped: CodecTypes['pg/int4@1']['output'];
+      readonly source: 'bot' | 'panel' | 'admin' | 'report';
+      readonly unchanged: CodecTypes['pg/int4@1']['output'];
+      readonly unmatched: CodecTypes['pg/int4@1']['output'];
+    };
+    readonly OfferMatchQueue: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly rawPayload: CodecTypes['pg/text@1']['output'];
+      readonly rawPerfume: CodecTypes['pg/text@1']['output'];
+      readonly reason: CodecTypes['pg/text@1']['output'];
+      readonly resolvedAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+      readonly sellerSlug: CodecTypes['pg/text@1']['output'];
+      readonly status: 'open' | 'resolved' | 'dismissed';
+    };
+    readonly PriceAlert: {
+      readonly active: CodecTypes['pg/bool@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly maxPrice: CodecTypes['pg/int4@1']['output'];
+      readonly userId: CodecTypes['pg/int4@1']['output'];
+      readonly variantId: CodecTypes['pg/int4@1']['output'];
+    };
+    readonly SellerApiKey: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly label: CodecTypes['pg/text@1']['output'];
+      readonly revokedAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+      readonly sellerSlug: CodecTypes['pg/text@1']['output'];
+      readonly tokenHash: CodecTypes['pg/text@1']['output'];
     };
     readonly Session: {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -553,6 +772,18 @@ export type StorageColumnInputTypes = {
       readonly slug: CodecTypes['pg/text@1']['input'];
       readonly website: CodecTypes['pg/text@1']['input'];
     };
+    readonly CatalogOffer: {
+      readonly active: CodecTypes['pg/bool@1']['input'];
+      readonly checkedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly href: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly price: CodecTypes['pg/int4@1']['input'];
+      readonly sellerSlug: CodecTypes['pg/text@1']['input'];
+      readonly source: 'bot' | 'panel' | 'admin' | 'report';
+      readonly sponsored: CodecTypes['pg/bool@1']['input'];
+      readonly stock: 'in_stock' | 'out_of_stock' | 'unknown';
+      readonly variantId: CodecTypes['pg/int4@1']['input'];
+    };
     readonly CatalogPerfume: {
       readonly brandSlug: CodecTypes['pg/text@1']['input'];
       readonly document: CodecTypes['pg/text@1']['input'];
@@ -566,23 +797,45 @@ export type StorageColumnInputTypes = {
       readonly body: CodecTypes['pg/text@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly offerId: CodecTypes['pg/int4@1']['input'] | null;
       readonly perfumeSlug: CodecTypes['pg/text@1']['input'];
       readonly resolvedAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
       readonly status: 'open' | 'fixed' | 'dismissed';
-      readonly topic: 'price' | 'identity' | 'scent' | 'shop' | 'other';
+      readonly topic:
+        | 'price'
+        | 'identity'
+        | 'scent'
+        | 'shop'
+        | 'out_of_stock'
+        | 'wrong_price'
+        | 'wrong_match'
+        | 'other';
       readonly userId: CodecTypes['pg/int4@1']['input'] | null;
+      readonly variantId: CodecTypes['pg/int4@1']['input'] | null;
     };
     readonly CatalogShop: {
       readonly active: CodecTypes['pg/bool@1']['input'];
       readonly city: CodecTypes['pg/text@1']['input'];
       readonly description: CodecTypes['pg/text@1']['input'];
+      readonly ingestChannel: 'bot' | 'panel' | 'manual';
       readonly instagram: CodecTypes['pg/text@1']['input'];
+      readonly kind: 'online' | 'instagram' | 'blogger' | 'decant';
       readonly nameEn: CodecTypes['pg/text@1']['input'];
       readonly nameFa: CodecTypes['pg/text@1']['input'];
+      readonly ownerUserId: CodecTypes['pg/int4@1']['input'] | null;
       readonly phone: CodecTypes['pg/text@1']['input'];
       readonly slug: CodecTypes['pg/text@1']['input'];
       readonly telegram: CodecTypes['pg/text@1']['input'];
       readonly website: CodecTypes['pg/text@1']['input'];
+    };
+    readonly CatalogVariant: {
+      readonly concentration: CodecTypes['pg/text@1']['input'];
+      readonly condition: 'sealed' | 'tester' | 'decant' | 'sample';
+      readonly fillMl: CodecTypes['pg/int4@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly perfumeSlug: CodecTypes['pg/text@1']['input'];
+      readonly skuKey: CodecTypes['pg/text@1']['input'];
+      readonly volumeMl: CodecTypes['pg/int4@1']['input'];
     };
     readonly LearnArticle: {
       readonly active: CodecTypes['pg/bool@1']['input'];
@@ -598,6 +851,45 @@ export type StorageColumnInputTypes = {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly id: CodecTypes['pg/int4@1']['input'];
       readonly phone: CodecTypes['pg/text@1']['input'];
+    };
+    readonly OfferIngestLog: {
+      readonly applied: CodecTypes['pg/int4@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly detail: CodecTypes['pg/text@1']['input'];
+      readonly held: CodecTypes['pg/int4@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly mode: CodecTypes['pg/text@1']['input'];
+      readonly sellerSlug: CodecTypes['pg/text@1']['input'];
+      readonly skipped: CodecTypes['pg/int4@1']['input'];
+      readonly source: 'bot' | 'panel' | 'admin' | 'report';
+      readonly unchanged: CodecTypes['pg/int4@1']['input'];
+      readonly unmatched: CodecTypes['pg/int4@1']['input'];
+    };
+    readonly OfferMatchQueue: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly rawPayload: CodecTypes['pg/text@1']['input'];
+      readonly rawPerfume: CodecTypes['pg/text@1']['input'];
+      readonly reason: CodecTypes['pg/text@1']['input'];
+      readonly resolvedAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
+      readonly sellerSlug: CodecTypes['pg/text@1']['input'];
+      readonly status: 'open' | 'resolved' | 'dismissed';
+    };
+    readonly PriceAlert: {
+      readonly active: CodecTypes['pg/bool@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly maxPrice: CodecTypes['pg/int4@1']['input'];
+      readonly userId: CodecTypes['pg/int4@1']['input'];
+      readonly variantId: CodecTypes['pg/int4@1']['input'];
+    };
+    readonly SellerApiKey: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly label: CodecTypes['pg/text@1']['input'];
+      readonly revokedAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
+      readonly sellerSlug: CodecTypes['pg/text@1']['input'];
+      readonly tokenHash: CodecTypes['pg/text@1']['input'];
     };
     readonly Session: {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -658,6 +950,21 @@ export namespace Models {
     perfumes: aroma_CatalogPerfume[];
     readonly [RelationKeys]?: 'perfumes';
   };
+  export type aroma_CatalogOffer = {
+    active: CodecTypes['pg/bool@1']['output'];
+    checkedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    href: CodecTypes['pg/text@1']['output'];
+    id: CodecTypes['pg/int4@1']['output'];
+    price: CodecTypes['pg/int4@1']['output'];
+    sellerSlug: CodecTypes['pg/text@1']['output'];
+    source: 'bot' | 'panel' | 'admin' | 'report';
+    sponsored: CodecTypes['pg/bool@1']['output'];
+    stock: 'in_stock' | 'out_of_stock' | 'unknown';
+    variantId: CodecTypes['pg/int4@1']['output'];
+    seller: aroma_CatalogShop;
+    variant: aroma_CatalogVariant;
+    readonly [RelationKeys]?: 'seller' | 'variant';
+  };
   export type aroma_CatalogPerfume = {
     brandSlug: CodecTypes['pg/text@1']['output'];
     document: CodecTypes['pg/text@1']['output'];
@@ -666,18 +973,29 @@ export namespace Models {
     slug: CodecTypes['pg/text@1']['output'];
     updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     brand: aroma_CatalogBrand;
-    readonly [RelationKeys]?: 'brand';
+    variants: aroma_CatalogVariant[];
+    readonly [RelationKeys]?: 'brand' | 'variants';
   };
   export type aroma_CatalogReport = {
     adminNote: CodecTypes['pg/text@1']['output'];
     body: CodecTypes['pg/text@1']['output'];
     createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
     id: CodecTypes['pg/int4@1']['output'];
+    offerId: CodecTypes['pg/int4@1']['output'] | null;
     perfumeSlug: CodecTypes['pg/text@1']['output'];
     resolvedAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
     status: 'open' | 'fixed' | 'dismissed';
-    topic: 'price' | 'identity' | 'scent' | 'shop' | 'other';
+    topic:
+      | 'price'
+      | 'identity'
+      | 'scent'
+      | 'shop'
+      | 'out_of_stock'
+      | 'wrong_price'
+      | 'wrong_match'
+      | 'other';
     userId: CodecTypes['pg/int4@1']['output'] | null;
+    variantId: CodecTypes['pg/int4@1']['output'] | null;
     user: aroma_User | null;
     readonly [RelationKeys]?: 'user';
   };
@@ -685,14 +1003,35 @@ export namespace Models {
     active: CodecTypes['pg/bool@1']['output'];
     city: CodecTypes['pg/text@1']['output'];
     description: CodecTypes['pg/text@1']['output'];
+    ingestChannel: 'bot' | 'panel' | 'manual';
     instagram: CodecTypes['pg/text@1']['output'];
+    kind: 'online' | 'instagram' | 'blogger' | 'decant';
     nameEn: CodecTypes['pg/text@1']['output'];
     nameFa: CodecTypes['pg/text@1']['output'];
+    ownerUserId: CodecTypes['pg/int4@1']['output'] | null;
     phone: CodecTypes['pg/text@1']['output'];
     slug: CodecTypes['pg/text@1']['output'];
     telegram: CodecTypes['pg/text@1']['output'];
     website: CodecTypes['pg/text@1']['output'];
-    readonly [RelationKeys]?: never;
+    apiKeys: aroma_SellerApiKey[];
+    ingestLogs: aroma_OfferIngestLog[];
+    matchRows: aroma_OfferMatchQueue[];
+    offers: aroma_CatalogOffer[];
+    owner: aroma_User | null;
+    readonly [RelationKeys]?: 'apiKeys' | 'ingestLogs' | 'matchRows' | 'offers' | 'owner';
+  };
+  export type aroma_CatalogVariant = {
+    concentration: CodecTypes['pg/text@1']['output'];
+    condition: 'sealed' | 'tester' | 'decant' | 'sample';
+    fillMl: CodecTypes['pg/int4@1']['output'];
+    id: CodecTypes['pg/int4@1']['output'];
+    perfumeSlug: CodecTypes['pg/text@1']['output'];
+    skuKey: CodecTypes['pg/text@1']['output'];
+    volumeMl: CodecTypes['pg/int4@1']['output'];
+    alerts: aroma_PriceAlert[];
+    offers: aroma_CatalogOffer[];
+    perfume: aroma_CatalogPerfume;
+    readonly [RelationKeys]?: 'alerts' | 'offers' | 'perfume';
   };
   export type aroma_LearnArticle = {
     active: CodecTypes['pg/bool@1']['output'];
@@ -710,6 +1049,54 @@ export namespace Models {
     id: CodecTypes['pg/int4@1']['output'];
     phone: CodecTypes['pg/text@1']['output'];
     readonly [RelationKeys]?: never;
+  };
+  export type aroma_OfferIngestLog = {
+    applied: CodecTypes['pg/int4@1']['output'];
+    createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    detail: CodecTypes['pg/text@1']['output'];
+    held: CodecTypes['pg/int4@1']['output'];
+    id: CodecTypes['pg/int4@1']['output'];
+    mode: CodecTypes['pg/text@1']['output'];
+    sellerSlug: CodecTypes['pg/text@1']['output'];
+    skipped: CodecTypes['pg/int4@1']['output'];
+    source: 'bot' | 'panel' | 'admin' | 'report';
+    unchanged: CodecTypes['pg/int4@1']['output'];
+    unmatched: CodecTypes['pg/int4@1']['output'];
+    seller: aroma_CatalogShop;
+    readonly [RelationKeys]?: 'seller';
+  };
+  export type aroma_OfferMatchQueue = {
+    createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    id: CodecTypes['pg/int4@1']['output'];
+    rawPayload: CodecTypes['pg/text@1']['output'];
+    rawPerfume: CodecTypes['pg/text@1']['output'];
+    reason: CodecTypes['pg/text@1']['output'];
+    resolvedAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+    sellerSlug: CodecTypes['pg/text@1']['output'];
+    status: 'open' | 'resolved' | 'dismissed';
+    seller: aroma_CatalogShop;
+    readonly [RelationKeys]?: 'seller';
+  };
+  export type aroma_PriceAlert = {
+    active: CodecTypes['pg/bool@1']['output'];
+    createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    id: CodecTypes['pg/int4@1']['output'];
+    maxPrice: CodecTypes['pg/int4@1']['output'];
+    userId: CodecTypes['pg/int4@1']['output'];
+    variantId: CodecTypes['pg/int4@1']['output'];
+    user: aroma_User;
+    variant: aroma_CatalogVariant;
+    readonly [RelationKeys]?: 'user' | 'variant';
+  };
+  export type aroma_SellerApiKey = {
+    createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    id: CodecTypes['pg/int4@1']['output'];
+    label: CodecTypes['pg/text@1']['output'];
+    revokedAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+    sellerSlug: CodecTypes['pg/text@1']['output'];
+    tokenHash: CodecTypes['pg/text@1']['output'];
+    seller: aroma_CatalogShop;
+    readonly [RelationKeys]?: 'seller';
   };
   export type aroma_Session = {
     createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -738,10 +1125,12 @@ export namespace Models {
     passwordHash: CodecTypes['pg/text@1']['output'];
     phone: CodecTypes['pg/text@1']['output'];
     role: 'member' | 'admin';
+    ownedShops: aroma_CatalogShop[];
     perfumes: aroma_UserPerfume[];
+    priceAlerts: aroma_PriceAlert[];
     reports: aroma_CatalogReport[];
     sessions: aroma_Session[];
-    readonly [RelationKeys]?: 'perfumes' | 'reports' | 'sessions';
+    readonly [RelationKeys]?: 'ownedShops' | 'perfumes' | 'priceAlerts' | 'reports' | 'sessions';
   };
   export type aroma_UserPerfume = {
     disliked: CodecTypes['pg/bool@1']['output'];
@@ -763,11 +1152,17 @@ export declare const models: {
   aroma: {
     AppSetting: Models.aroma_AppSetting;
     CatalogBrand: Models.aroma_CatalogBrand;
+    CatalogOffer: Models.aroma_CatalogOffer;
     CatalogPerfume: Models.aroma_CatalogPerfume;
     CatalogReport: Models.aroma_CatalogReport;
     CatalogShop: Models.aroma_CatalogShop;
+    CatalogVariant: Models.aroma_CatalogVariant;
     LearnArticle: Models.aroma_LearnArticle;
     LoginAttempt: Models.aroma_LoginAttempt;
+    OfferIngestLog: Models.aroma_OfferIngestLog;
+    OfferMatchQueue: Models.aroma_OfferMatchQueue;
+    PriceAlert: Models.aroma_PriceAlert;
+    SellerApiKey: Models.aroma_SellerApiKey;
     Session: Models.aroma_Session;
     UsageEvent: Models.aroma_UsageEvent;
     User: Models.aroma_User;
@@ -890,6 +1285,149 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
+            readonly CatalogOffer: {
+              columns: {
+                readonly active: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly checkedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly href: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly price: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sellerSlug: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly source: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'admin'>;
+                  };
+                  readonly many: false;
+                };
+                readonly sponsored: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly stock: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'unknown'>;
+                  };
+                  readonly many: false;
+                };
+                readonly variantId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['sellerSlug', 'variantId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'CatalogOffer_checkedAt_idx_c11795a9';
+                  readonly prefix: 'CatalogOffer_checkedAt_idx';
+                  readonly columns: readonly ['checkedAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'CatalogOffer_sellerSlug_active_idx_836447d6';
+                  readonly prefix: 'CatalogOffer_sellerSlug_active_idx';
+                  readonly columns: readonly ['sellerSlug', 'active'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'CatalogOffer_sellerSlug_idx_daaa2136';
+                  readonly prefix: 'CatalogOffer_sellerSlug_idx';
+                  readonly columns: readonly ['sellerSlug'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'CatalogOffer_variantId_idx_e16bb45d';
+                  readonly prefix: 'CatalogOffer_variantId_idx';
+                  readonly columns: readonly ['variantId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'aroma' & NamespaceId;
+                    readonly tableName: 'CatalogOffer';
+                    readonly columns: readonly ['sellerSlug'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'aroma' & NamespaceId;
+                    readonly tableName: 'CatalogShop';
+                    readonly columns: readonly ['slug'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'aroma' & NamespaceId;
+                    readonly tableName: 'CatalogOffer';
+                    readonly columns: readonly ['variantId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'aroma' & NamespaceId;
+                    readonly tableName: 'CatalogVariant';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly CatalogPerfume: {
               columns: {
                 readonly brandSlug: {
@@ -990,6 +1528,12 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly offerId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly perfumeSlug: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1024,10 +1568,22 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly variantId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
               indexes: readonly [
+                {
+                  readonly name: 'CatalogReport_offerId_idx_18de2758';
+                  readonly prefix: 'CatalogReport_offerId_idx';
+                  readonly columns: readonly ['offerId'];
+                  readonly unique: false;
+                },
                 {
                   readonly name: 'CatalogReport_perfumeSlug_idx_cf34a880';
                   readonly prefix: 'CatalogReport_perfumeSlug_idx';
@@ -1094,6 +1650,16 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly ingestChannel: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'manual'>;
+                  };
+                  readonly many: false;
+                };
                 readonly instagram: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1101,6 +1667,16 @@ type ContractBase = Omit<
                   readonly default: {
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly kind: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'online'>;
                   };
                   readonly many: false;
                 };
@@ -1114,6 +1690,12 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly ownerUserId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly phone: {
@@ -1155,8 +1737,131 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['slug'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'CatalogShop_kind_idx_c9ca668f';
+                  readonly prefix: 'CatalogShop_kind_idx';
+                  readonly columns: readonly ['kind'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'CatalogShop_ownerUserId_idx_f93ae154';
+                  readonly prefix: 'CatalogShop_ownerUserId_idx';
+                  readonly columns: readonly ['ownerUserId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'aroma' & NamespaceId;
+                    readonly tableName: 'CatalogShop';
+                    readonly columns: readonly ['ownerUserId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'aroma' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly CatalogVariant: {
+              columns: {
+                readonly concentration: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly condition: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'sealed'>;
+                  };
+                  readonly many: false;
+                };
+                readonly fillMl: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly perfumeSlug: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly skuKey: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly volumeMl: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['skuKey'] },
+                {
+                  readonly columns: readonly [
+                    'perfumeSlug',
+                    'concentration',
+                    'volumeMl',
+                    'condition',
+                    'fillMl',
+                  ];
+                },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'CatalogVariant_perfumeSlug_idx_cf34a880';
+                  readonly prefix: 'CatalogVariant_perfumeSlug_idx';
+                  readonly columns: readonly ['perfumeSlug'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'aroma' & NamespaceId;
+                    readonly tableName: 'CatalogVariant';
+                    readonly columns: readonly ['perfumeSlug'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'aroma' & NamespaceId;
+                    readonly tableName: 'CatalogPerfume';
+                    readonly columns: readonly ['slug'];
+                  };
+                },
+              ];
             };
             readonly LearnArticle: {
               columns: {
@@ -1264,6 +1969,410 @@ type ContractBase = Omit<
                 },
               ];
               foreignKeys: readonly [];
+            };
+            readonly OfferIngestLog: {
+              columns: {
+                readonly applied: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly detail: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly held: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly mode: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sellerSlug: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly skipped: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly source: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'bot'>;
+                  };
+                  readonly many: false;
+                };
+                readonly unchanged: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly unmatched: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'OfferIngestLog_createdAt_idx_9575dbd7';
+                  readonly prefix: 'OfferIngestLog_createdAt_idx';
+                  readonly columns: readonly ['createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'OfferIngestLog_sellerSlug_createdAt_idx_0b93ec2c';
+                  readonly prefix: 'OfferIngestLog_sellerSlug_createdAt_idx';
+                  readonly columns: readonly ['sellerSlug', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'OfferIngestLog_sellerSlug_idx_daaa2136';
+                  readonly prefix: 'OfferIngestLog_sellerSlug_idx';
+                  readonly columns: readonly ['sellerSlug'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'aroma' & NamespaceId;
+                    readonly tableName: 'OfferIngestLog';
+                    readonly columns: readonly ['sellerSlug'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'aroma' & NamespaceId;
+                    readonly tableName: 'CatalogShop';
+                    readonly columns: readonly ['slug'];
+                  };
+                },
+              ];
+            };
+            readonly OfferMatchQueue: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly rawPayload: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly rawPerfume: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly reason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly resolvedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly sellerSlug: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'open'>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'OfferMatchQueue_sellerSlug_idx_daaa2136';
+                  readonly prefix: 'OfferMatchQueue_sellerSlug_idx';
+                  readonly columns: readonly ['sellerSlug'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'OfferMatchQueue_status_createdAt_idx_58610442';
+                  readonly prefix: 'OfferMatchQueue_status_createdAt_idx';
+                  readonly columns: readonly ['status', 'createdAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'aroma' & NamespaceId;
+                    readonly tableName: 'OfferMatchQueue';
+                    readonly columns: readonly ['sellerSlug'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'aroma' & NamespaceId;
+                    readonly tableName: 'CatalogShop';
+                    readonly columns: readonly ['slug'];
+                  };
+                },
+              ];
+            };
+            readonly PriceAlert: {
+              columns: {
+                readonly active: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly maxPrice: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly variantId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['userId', 'variantId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'PriceAlert_userId_idx_a489d58a';
+                  readonly prefix: 'PriceAlert_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'PriceAlert_variantId_active_idx_45348360';
+                  readonly prefix: 'PriceAlert_variantId_active_idx';
+                  readonly columns: readonly ['variantId', 'active'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'PriceAlert_variantId_idx_e16bb45d';
+                  readonly prefix: 'PriceAlert_variantId_idx';
+                  readonly columns: readonly ['variantId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'aroma' & NamespaceId;
+                    readonly tableName: 'PriceAlert';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'aroma' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'aroma' & NamespaceId;
+                    readonly tableName: 'PriceAlert';
+                    readonly columns: readonly ['variantId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'aroma' & NamespaceId;
+                    readonly tableName: 'CatalogVariant';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly SellerApiKey: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly label: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly revokedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly sellerSlug: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly tokenHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['tokenHash'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'SellerApiKey_sellerSlug_idx_daaa2136';
+                  readonly prefix: 'SellerApiKey_sellerSlug_idx';
+                  readonly columns: readonly ['sellerSlug'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'aroma' & NamespaceId;
+                    readonly tableName: 'SellerApiKey';
+                    readonly columns: readonly ['sellerSlug'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'aroma' & NamespaceId;
+                    readonly tableName: 'CatalogShop';
+                    readonly columns: readonly ['slug'];
+                  };
+                },
+              ];
             };
             readonly Session: {
               columns: {
@@ -1582,13 +2691,46 @@ type ContractBase = Omit<
         readonly entries: {
           readonly table: {};
           readonly valueSet: {
+            readonly IngestChannel: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['bot', 'panel', 'manual'];
+            };
+            readonly MatchQueueStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['open', 'resolved', 'dismissed'];
+            };
+            readonly OfferCondition: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['sealed', 'tester', 'decant', 'sample'];
+            };
+            readonly OfferSource: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['bot', 'panel', 'admin', 'report'];
+            };
+            readonly OfferStockState: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['in_stock', 'out_of_stock', 'unknown'];
+            };
             readonly ReportStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly ['open', 'fixed', 'dismissed'];
             };
             readonly ReportTopic: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['price', 'identity', 'scent', 'shop', 'other'];
+              readonly values: readonly [
+                'price',
+                'identity',
+                'scent',
+                'shop',
+                'out_of_stock',
+                'wrong_price',
+                'wrong_match',
+                'other',
+              ];
+            };
+            readonly ShopKind: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['online', 'instagram', 'blogger', 'decant'];
             };
             readonly UserRole: {
               readonly kind: 'valueSet';
@@ -1613,6 +2755,10 @@ type ContractBase = Omit<
       readonly namespace: 'aroma' & NamespaceId;
       readonly model: 'CatalogBrand';
     };
+    readonly CatalogOffer: {
+      readonly namespace: 'aroma' & NamespaceId;
+      readonly model: 'CatalogOffer';
+    };
     readonly CatalogPerfume: {
       readonly namespace: 'aroma' & NamespaceId;
       readonly model: 'CatalogPerfume';
@@ -1625,6 +2771,10 @@ type ContractBase = Omit<
       readonly namespace: 'aroma' & NamespaceId;
       readonly model: 'CatalogShop';
     };
+    readonly CatalogVariant: {
+      readonly namespace: 'aroma' & NamespaceId;
+      readonly model: 'CatalogVariant';
+    };
     readonly LearnArticle: {
       readonly namespace: 'aroma' & NamespaceId;
       readonly model: 'LearnArticle';
@@ -1632,6 +2782,22 @@ type ContractBase = Omit<
     readonly LoginAttempt: {
       readonly namespace: 'aroma' & NamespaceId;
       readonly model: 'LoginAttempt';
+    };
+    readonly OfferIngestLog: {
+      readonly namespace: 'aroma' & NamespaceId;
+      readonly model: 'OfferIngestLog';
+    };
+    readonly OfferMatchQueue: {
+      readonly namespace: 'aroma' & NamespaceId;
+      readonly model: 'OfferMatchQueue';
+    };
+    readonly PriceAlert: {
+      readonly namespace: 'aroma' & NamespaceId;
+      readonly model: 'PriceAlert';
+    };
+    readonly SellerApiKey: {
+      readonly namespace: 'aroma' & NamespaceId;
+      readonly model: 'SellerApiKey';
     };
     readonly Session: { readonly namespace: 'aroma' & NamespaceId; readonly model: 'Session' };
     readonly UsageEvent: {
@@ -1732,6 +2898,95 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly CatalogOffer: {
+            readonly fields: {
+              readonly active: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly checkedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly href: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly price: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly sellerSlug: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly source: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sponsored: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly stock: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly variantId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly seller: {
+                readonly to: {
+                  readonly namespace: 'aroma' & NamespaceId;
+                  readonly model: 'CatalogShop';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['sellerSlug'];
+                  readonly targetFields: readonly ['slug'];
+                };
+              };
+              readonly variant: {
+                readonly to: {
+                  readonly namespace: 'aroma' & NamespaceId;
+                  readonly model: 'CatalogVariant';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['variantId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'CatalogOffer';
+              readonly namespaceId: 'aroma';
+              readonly fields: {
+                readonly active: { readonly column: 'active' };
+                readonly checkedAt: { readonly column: 'checkedAt' };
+                readonly href: { readonly column: 'href' };
+                readonly id: { readonly column: 'id' };
+                readonly price: { readonly column: 'price' };
+                readonly sellerSlug: { readonly column: 'sellerSlug' };
+                readonly source: { readonly column: 'source' };
+                readonly sponsored: { readonly column: 'sponsored' };
+                readonly stock: { readonly column: 'stock' };
+                readonly variantId: { readonly column: 'variantId' };
+              };
+            };
+          };
           readonly CatalogPerfume: {
             readonly fields: {
               readonly brandSlug: {
@@ -1775,6 +3030,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['slug'];
                 };
               };
+              readonly variants: {
+                readonly to: {
+                  readonly namespace: 'aroma' & NamespaceId;
+                  readonly model: 'CatalogVariant';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['slug'];
+                  readonly targetFields: readonly ['perfumeSlug'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'CatalogPerfume';
@@ -1810,6 +3076,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly offerId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly perfumeSlug: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -1833,6 +3103,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly variantId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
             };
             readonly relations: {
               readonly user: {
@@ -1853,11 +3127,13 @@ type ContractBase = Omit<
                 readonly body: { readonly column: 'body' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly id: { readonly column: 'id' };
+                readonly offerId: { readonly column: 'offerId' };
                 readonly perfumeSlug: { readonly column: 'perfumeSlug' };
                 readonly resolvedAt: { readonly column: 'resolvedAt' };
                 readonly status: { readonly column: 'status' };
                 readonly topic: { readonly column: 'topic' };
                 readonly userId: { readonly column: 'userId' };
+                readonly variantId: { readonly column: 'variantId' };
               };
             };
           };
@@ -1875,7 +3151,15 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly ingestChannel: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly instagram: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly kind: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -1886,6 +3170,10 @@ type ContractBase = Omit<
               readonly nameFa: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly ownerUserId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly phone: {
                 readonly nullable: false;
@@ -1904,7 +3192,61 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly apiKeys: {
+                readonly to: {
+                  readonly namespace: 'aroma' & NamespaceId;
+                  readonly model: 'SellerApiKey';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['slug'];
+                  readonly targetFields: readonly ['sellerSlug'];
+                };
+              };
+              readonly ingestLogs: {
+                readonly to: {
+                  readonly namespace: 'aroma' & NamespaceId;
+                  readonly model: 'OfferIngestLog';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['slug'];
+                  readonly targetFields: readonly ['sellerSlug'];
+                };
+              };
+              readonly matchRows: {
+                readonly to: {
+                  readonly namespace: 'aroma' & NamespaceId;
+                  readonly model: 'OfferMatchQueue';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['slug'];
+                  readonly targetFields: readonly ['sellerSlug'];
+                };
+              };
+              readonly offers: {
+                readonly to: {
+                  readonly namespace: 'aroma' & NamespaceId;
+                  readonly model: 'CatalogOffer';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['slug'];
+                  readonly targetFields: readonly ['sellerSlug'];
+                };
+              };
+              readonly owner: {
+                readonly to: { readonly namespace: 'aroma' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['ownerUserId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'CatalogShop';
               readonly namespaceId: 'aroma';
@@ -1912,13 +3254,97 @@ type ContractBase = Omit<
                 readonly active: { readonly column: 'active' };
                 readonly city: { readonly column: 'city' };
                 readonly description: { readonly column: 'description' };
+                readonly ingestChannel: { readonly column: 'ingestChannel' };
                 readonly instagram: { readonly column: 'instagram' };
+                readonly kind: { readonly column: 'kind' };
                 readonly nameEn: { readonly column: 'nameEn' };
                 readonly nameFa: { readonly column: 'nameFa' };
+                readonly ownerUserId: { readonly column: 'ownerUserId' };
                 readonly phone: { readonly column: 'phone' };
                 readonly slug: { readonly column: 'slug' };
                 readonly telegram: { readonly column: 'telegram' };
                 readonly website: { readonly column: 'website' };
+              };
+            };
+          };
+          readonly CatalogVariant: {
+            readonly fields: {
+              readonly concentration: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly condition: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly fillMl: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly perfumeSlug: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly skuKey: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly volumeMl: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly alerts: {
+                readonly to: {
+                  readonly namespace: 'aroma' & NamespaceId;
+                  readonly model: 'PriceAlert';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['variantId'];
+                };
+              };
+              readonly offers: {
+                readonly to: {
+                  readonly namespace: 'aroma' & NamespaceId;
+                  readonly model: 'CatalogOffer';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['variantId'];
+                };
+              };
+              readonly perfume: {
+                readonly to: {
+                  readonly namespace: 'aroma' & NamespaceId;
+                  readonly model: 'CatalogPerfume';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['perfumeSlug'];
+                  readonly targetFields: readonly ['slug'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'CatalogVariant';
+              readonly namespaceId: 'aroma';
+              readonly fields: {
+                readonly concentration: { readonly column: 'concentration' };
+                readonly condition: { readonly column: 'condition' };
+                readonly fillMl: { readonly column: 'fillMl' };
+                readonly id: { readonly column: 'id' };
+                readonly perfumeSlug: { readonly column: 'perfumeSlug' };
+                readonly skuKey: { readonly column: 'skuKey' };
+                readonly volumeMl: { readonly column: 'volumeMl' };
               };
             };
           };
@@ -2002,6 +3428,284 @@ type ContractBase = Omit<
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly id: { readonly column: 'id' };
                 readonly phone: { readonly column: 'phone' };
+              };
+            };
+          };
+          readonly OfferIngestLog: {
+            readonly fields: {
+              readonly applied: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly detail: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly held: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly mode: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sellerSlug: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly skipped: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly source: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly unchanged: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly unmatched: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly seller: {
+                readonly to: {
+                  readonly namespace: 'aroma' & NamespaceId;
+                  readonly model: 'CatalogShop';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['sellerSlug'];
+                  readonly targetFields: readonly ['slug'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'OfferIngestLog';
+              readonly namespaceId: 'aroma';
+              readonly fields: {
+                readonly applied: { readonly column: 'applied' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly detail: { readonly column: 'detail' };
+                readonly held: { readonly column: 'held' };
+                readonly id: { readonly column: 'id' };
+                readonly mode: { readonly column: 'mode' };
+                readonly sellerSlug: { readonly column: 'sellerSlug' };
+                readonly skipped: { readonly column: 'skipped' };
+                readonly source: { readonly column: 'source' };
+                readonly unchanged: { readonly column: 'unchanged' };
+                readonly unmatched: { readonly column: 'unmatched' };
+              };
+            };
+          };
+          readonly OfferMatchQueue: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly rawPayload: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly rawPerfume: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly reason: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly resolvedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly sellerSlug: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly seller: {
+                readonly to: {
+                  readonly namespace: 'aroma' & NamespaceId;
+                  readonly model: 'CatalogShop';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['sellerSlug'];
+                  readonly targetFields: readonly ['slug'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'OfferMatchQueue';
+              readonly namespaceId: 'aroma';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly rawPayload: { readonly column: 'rawPayload' };
+                readonly rawPerfume: { readonly column: 'rawPerfume' };
+                readonly reason: { readonly column: 'reason' };
+                readonly resolvedAt: { readonly column: 'resolvedAt' };
+                readonly sellerSlug: { readonly column: 'sellerSlug' };
+                readonly status: { readonly column: 'status' };
+              };
+            };
+          };
+          readonly PriceAlert: {
+            readonly fields: {
+              readonly active: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly maxPrice: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly variantId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: 'aroma' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly variant: {
+                readonly to: {
+                  readonly namespace: 'aroma' & NamespaceId;
+                  readonly model: 'CatalogVariant';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['variantId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'PriceAlert';
+              readonly namespaceId: 'aroma';
+              readonly fields: {
+                readonly active: { readonly column: 'active' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly maxPrice: { readonly column: 'maxPrice' };
+                readonly userId: { readonly column: 'userId' };
+                readonly variantId: { readonly column: 'variantId' };
+              };
+            };
+          };
+          readonly SellerApiKey: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly label: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly revokedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly sellerSlug: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly tokenHash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly seller: {
+                readonly to: {
+                  readonly namespace: 'aroma' & NamespaceId;
+                  readonly model: 'CatalogShop';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['sellerSlug'];
+                  readonly targetFields: readonly ['slug'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'SellerApiKey';
+              readonly namespaceId: 'aroma';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly label: { readonly column: 'label' };
+                readonly revokedAt: { readonly column: 'revokedAt' };
+                readonly sellerSlug: { readonly column: 'sellerSlug' };
+                readonly tokenHash: { readonly column: 'tokenHash' };
               };
             };
           };
@@ -2139,10 +3843,32 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly ownedShops: {
+                readonly to: {
+                  readonly namespace: 'aroma' & NamespaceId;
+                  readonly model: 'CatalogShop';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['ownerUserId'];
+                };
+              };
               readonly perfumes: {
                 readonly to: {
                   readonly namespace: 'aroma' & NamespaceId;
                   readonly model: 'UserPerfume';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly priceAlerts: {
+                readonly to: {
+                  readonly namespace: 'aroma' & NamespaceId;
+                  readonly model: 'PriceAlert';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -2268,6 +3994,48 @@ type ContractBase = Omit<
       readonly public: {
         readonly models: Record<string, never>;
         readonly enum: {
+          readonly IngestChannel: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'bot'; readonly value: 'bot' },
+              { readonly name: 'panel'; readonly value: 'panel' },
+              { readonly name: 'manual'; readonly value: 'manual' },
+            ];
+          };
+          readonly MatchQueueStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'open'; readonly value: 'open' },
+              { readonly name: 'resolved'; readonly value: 'resolved' },
+              { readonly name: 'dismissed'; readonly value: 'dismissed' },
+            ];
+          };
+          readonly OfferCondition: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'sealed'; readonly value: 'sealed' },
+              { readonly name: 'tester'; readonly value: 'tester' },
+              { readonly name: 'decant'; readonly value: 'decant' },
+              { readonly name: 'sample'; readonly value: 'sample' },
+            ];
+          };
+          readonly OfferSource: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'bot'; readonly value: 'bot' },
+              { readonly name: 'panel'; readonly value: 'panel' },
+              { readonly name: 'admin'; readonly value: 'admin' },
+              { readonly name: 'report'; readonly value: 'report' },
+            ];
+          };
+          readonly OfferStockState: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'in_stock'; readonly value: 'in_stock' },
+              { readonly name: 'out_of_stock'; readonly value: 'out_of_stock' },
+              { readonly name: 'unknown'; readonly value: 'unknown' },
+            ];
+          };
           readonly ReportStatus: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -2283,7 +4051,19 @@ type ContractBase = Omit<
               { readonly name: 'identity'; readonly value: 'identity' },
               { readonly name: 'scent'; readonly value: 'scent' },
               { readonly name: 'shop'; readonly value: 'shop' },
+              { readonly name: 'out_of_stock'; readonly value: 'out_of_stock' },
+              { readonly name: 'wrong_price'; readonly value: 'wrong_price' },
+              { readonly name: 'wrong_match'; readonly value: 'wrong_match' },
               { readonly name: 'other'; readonly value: 'other' },
+            ];
+          };
+          readonly ShopKind: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'online'; readonly value: 'online' },
+              { readonly name: 'instagram'; readonly value: 'instagram' },
+              { readonly name: 'blogger'; readonly value: 'blogger' },
+              { readonly name: 'decant'; readonly value: 'decant' },
             ];
           };
           readonly UserRole: {
@@ -2295,6 +4075,33 @@ type ContractBase = Omit<
           };
         };
         readonly enumMemberTypes?: {
+          readonly IngestChannel: readonly [
+            { readonly name: 'bot'; readonly value: 'bot' },
+            { readonly name: 'panel'; readonly value: 'panel' },
+            { readonly name: 'manual'; readonly value: 'manual' },
+          ];
+          readonly MatchQueueStatus: readonly [
+            { readonly name: 'open'; readonly value: 'open' },
+            { readonly name: 'resolved'; readonly value: 'resolved' },
+            { readonly name: 'dismissed'; readonly value: 'dismissed' },
+          ];
+          readonly OfferCondition: readonly [
+            { readonly name: 'sealed'; readonly value: 'sealed' },
+            { readonly name: 'tester'; readonly value: 'tester' },
+            { readonly name: 'decant'; readonly value: 'decant' },
+            { readonly name: 'sample'; readonly value: 'sample' },
+          ];
+          readonly OfferSource: readonly [
+            { readonly name: 'bot'; readonly value: 'bot' },
+            { readonly name: 'panel'; readonly value: 'panel' },
+            { readonly name: 'admin'; readonly value: 'admin' },
+            { readonly name: 'report'; readonly value: 'report' },
+          ];
+          readonly OfferStockState: readonly [
+            { readonly name: 'in_stock'; readonly value: 'in_stock' },
+            { readonly name: 'out_of_stock'; readonly value: 'out_of_stock' },
+            { readonly name: 'unknown'; readonly value: 'unknown' },
+          ];
           readonly ReportStatus: readonly [
             { readonly name: 'open'; readonly value: 'open' },
             { readonly name: 'fixed'; readonly value: 'fixed' },
@@ -2305,7 +4112,16 @@ type ContractBase = Omit<
             { readonly name: 'identity'; readonly value: 'identity' },
             { readonly name: 'scent'; readonly value: 'scent' },
             { readonly name: 'shop'; readonly value: 'shop' },
+            { readonly name: 'out_of_stock'; readonly value: 'out_of_stock' },
+            { readonly name: 'wrong_price'; readonly value: 'wrong_price' },
+            { readonly name: 'wrong_match'; readonly value: 'wrong_match' },
             { readonly name: 'other'; readonly value: 'other' },
+          ];
+          readonly ShopKind: readonly [
+            { readonly name: 'online'; readonly value: 'online' },
+            { readonly name: 'instagram'; readonly value: 'instagram' },
+            { readonly name: 'blogger'; readonly value: 'blogger' },
+            { readonly name: 'decant'; readonly value: 'decant' },
           ];
           readonly UserRole: readonly [
             { readonly name: 'member'; readonly value: 'member' },

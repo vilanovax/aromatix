@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { Pin } from "lucide-react";
 import { setBrandActive, setBrandPinned } from "@/app/admin/actions";
 import { Alert } from "@/components/ui/alert";
@@ -12,6 +12,7 @@ import { SearchInput } from "@/components/ui/search-input";
 import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import type { BrandSort } from "@/lib/admin/brand-desk";
 import { faNum } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -19,14 +20,11 @@ export type BrandRow = {
   slug: string;
   nameFa: string;
   nameEn: string;
-  description: string;
   active: boolean;
   perfumeCount: number;
 };
 
 const VIEW_KEY = "aroma-admin-brands-view";
-const SORT_KEY = "aroma-admin-brands-sort";
-const HIDE_KEY = "aroma-admin-brands-hide-inactive";
 
 const VIEWS = [
   { id: "grid", label: "گرید" },
@@ -41,15 +39,35 @@ const SORTS = [
 ] as const;
 
 type View = (typeof VIEWS)[number]["id"];
-type Sort = (typeof SORTS)[number]["id"];
 
-export function BrandIndex({ rows, pins }: { rows: BrandRow[]; pins: string[] }) {
+export function BrandIndex({
+  rows,
+  pins,
+  total,
+  activeCount,
+  filteredCount,
+  page = 1,
+  pages = 1,
+  sort = "name-asc",
+  query = "",
+  hideInactive = false,
+}: {
+  rows: BrandRow[];
+  pins: string[];
+  total: number;
+  activeCount: number;
+  filteredCount: number;
+  page?: number;
+  pages?: number;
+  sort?: BrandSort;
+  query?: string;
+  hideInactive?: boolean;
+}) {
   const router = useRouter();
-  const [query, setQuery] = useState("");
+  const [navPending, startTransition] = useTransition();
   const [view, setView] = useState<View>("grid");
-  const [sort, setSort] = useState<Sort>("name-asc");
   const [stored, setStored] = useState(false);
-  const [hideInactive, setHideInactive] = useState(false);
+  const [draftQuery, setDraftQuery] = useState(query);
   const [pinned, setPinned] = useState(pins);
   const [activeBySlug, setActiveBySlug] = useState<Record<string, boolean>>({});
   const [pending, setPending] = useState<string | null>(null);
@@ -64,10 +82,15 @@ export function BrandIndex({ rows, pins }: { rows: BrandRow[]; pins: string[] })
 
   useEffect(() => {
     setActiveBySlug((current) => {
-      const server = new Map(rowKey.split("\n").filter(Boolean).map((item) => {
-        const split = item.lastIndexOf(":");
-        return [item.slice(0, split), item.slice(split + 1) === "1"] as const;
-      }));
+      const server = new Map(
+        rowKey
+          .split("\n")
+          .filter(Boolean)
+          .map((item) => {
+            const split = item.lastIndexOf(":");
+            return [item.slice(0, split), item.slice(split + 1) === "1"] as const;
+          }),
+      );
       const next: Record<string, boolean> = {};
       let changed = false;
       for (const [slug, value] of Object.entries(current)) {
@@ -83,48 +106,56 @@ export function BrandIndex({ rows, pins }: { rows: BrandRow[]; pins: string[] })
 
   useEffect(() => {
     const storedView = localStorage.getItem(VIEW_KEY);
-    const storedSort = localStorage.getItem(SORT_KEY);
     if (storedView === "grid" || storedView === "list") setView(storedView);
-    if (SORTS.some((item) => item.id === storedSort)) setSort(storedSort as Sort);
-    if (localStorage.getItem(HIDE_KEY) === "1") setHideInactive(true);
     setStored(true);
   }, []);
 
   useEffect(() => {
     if (!stored) return;
     localStorage.setItem(VIEW_KEY, view);
-    localStorage.setItem(SORT_KEY, sort);
-    localStorage.setItem(HIDE_KEY, hideInactive ? "1" : "0");
-  }, [hideInactive, stored, sort, view]);
+  }, [stored, view]);
 
-  const liveRows = useMemo(
-    () => rows.map((row) => (row.slug in activeBySlug ? { ...row, active: activeBySlug[row.slug] } : row)),
-    [activeBySlug, rows],
-  );
-  const activeCount = liveRows.filter((row) => row.active).length;
+  useEffect(() => {
+    if (navPending) return;
+    setDraftQuery(query);
+  }, [query, navPending]);
 
-  const visible = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    const filtered = liveRows.filter((row) => {
-      if (hideInactive && !row.active) return false;
-      if (!needle) return true;
-      return [row.nameFa, row.nameEn, row.slug, row.description].some((value) => value.toLowerCase().includes(needle));
+  useEffect(() => {
+    if (draftQuery === query) return;
+    const handle = window.setTimeout(() => {
+      navigate({ q: draftQuery, page: 1 });
+    }, 250);
+    return () => window.clearTimeout(handle);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draftQuery, query]);
+
+  function navigate(next: { q?: string; sort?: string; page?: number; hide?: boolean }) {
+    const params = new URLSearchParams();
+    const nextQuery = next.q ?? draftQuery;
+    const nextSort = next.sort ?? sort;
+    const nextHide = next.hide ?? hideInactive;
+    const nextPage = next.page ?? page;
+    if (nextQuery.trim()) params.set("q", nextQuery.trim());
+    if (nextSort !== "name-asc") params.set("sort", nextSort);
+    if (nextHide) params.set("hide", "1");
+    if (nextPage > 1) params.set("page", String(nextPage));
+    const href = params.size > 0 ? `/admin/brands?${params.toString()}` : "/admin/brands";
+    startTransition(() => {
+      router.replace(href, { scroll: false });
     });
-    const stuck = new Set(pinned);
-    const compare = bySort(sort);
-    return [...filtered.filter((row) => stuck.has(row.slug)).sort(compare), ...filtered.filter((row) => !stuck.has(row.slug)).sort(compare)];
-  }, [hideInactive, liveRows, pinned, query, sort]);
+  }
 
   async function toggle(row: BrandRow) {
-    const next = !row.active;
+    const current = row.slug in activeBySlug ? activeBySlug[row.slug]! : row.active;
+    const next = !current;
     if (!next && !window.confirm("این برند از فهرست عمومی پنهان می‌شود. عطرهایش در مدیریت می‌مانند.")) return;
-    setActiveBySlug((current) => ({ ...current, [row.slug]: next }));
+    setActiveBySlug((state) => ({ ...state, [row.slug]: next }));
     setPending(row.slug);
     setError(null);
     const result = await setBrandActive({ slug: row.slug, active: next });
     setPending(null);
     if (!result.ok) {
-      setActiveBySlug((current) => ({ ...current, [row.slug]: !next }));
+      setActiveBySlug((state) => ({ ...state, [row.slug]: !next }));
       setError(result.error);
       return;
     }
@@ -147,14 +178,18 @@ export function BrandIndex({ rows, pins }: { rows: BrandRow[]; pins: string[] })
     router.refresh();
   }
 
+  const liveRows = rows.map((row) => (row.slug in activeBySlug ? { ...row, active: activeBySlug[row.slug]! } : row));
+  const filtered = Boolean(query.trim() || hideInactive);
+
   return (
-    <div className="mt-1">
+    <div className={cn("mt-1", navPending && "opacity-80")}>
       <p className="text-label text-muted-foreground">
-        {faNum(rows.length)} برند، {faNum(activeCount)} فعال
+        {faNum(total)} برند، {faNum(activeCount)} فعال
+        {filtered ? ` · ${faNum(filteredCount)} در این نما` : ""}
       </p>
       <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
-          <SearchInput value={query} onChange={setQuery} placeholder="نام" aria-label="جستجو در برندها" />
+          <SearchInput value={draftQuery} onChange={setDraftQuery} placeholder="نام" aria-label="جستجو در برندها" />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Tabs value={view} defaultValue="grid" onValueChange={(next) => setView(next as View)}>
@@ -169,7 +204,7 @@ export function BrandIndex({ rows, pins }: { rows: BrandRow[]; pins: string[] })
           <button
             type="button"
             aria-pressed={hideInactive}
-            onClick={() => setHideInactive((value) => !value)}
+            onClick={() => navigate({ hide: !hideInactive, page: 1 })}
             className={cn(
               "inline-flex min-h-11 items-center rounded-control px-3 text-label font-medium",
               hideInactive ? "bg-primary text-primary-foreground" : "border border-input bg-card text-foreground hover:bg-accent",
@@ -181,10 +216,7 @@ export function BrandIndex({ rows, pins }: { rows: BrandRow[]; pins: string[] })
             <Select
               aria-label="مرتب‌سازی"
               value={sort}
-              onChange={(event) => {
-                const next = event.target.value;
-                if (SORTS.some((item) => item.id === next)) setSort(next as Sort);
-              }}
+              onChange={(event) => navigate({ sort: event.target.value, page: 1 })}
               options={SORTS.map((item) => ({ value: item.id, label: item.label }))}
             />
           </div>
@@ -196,11 +228,11 @@ export function BrandIndex({ rows, pins }: { rows: BrandRow[]; pins: string[] })
           {error}
         </Alert>
       ) : null}
-      {visible.length === 0 ? (
+      {filteredCount === 0 ? (
         <EmptyState className="mt-4" title={query.trim() ? "با این عبارت برندی نیست" : "برند فعالی در این نما نیست"} />
       ) : (
         <ul className={view === "grid" ? "mt-3 grid grid-cols-2 gap-2 lg:grid-cols-3" : "mt-3 grid gap-2"}>
-          {visible.map((row) => (
+          {liveRows.map((row) => (
             <li key={row.slug} className="min-w-0">
               <BrandCard
                 row={row}
@@ -215,19 +247,27 @@ export function BrandIndex({ rows, pins }: { rows: BrandRow[]; pins: string[] })
           ))}
         </ul>
       )}
+      {pages > 1 ? (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-label text-muted-foreground">
+            صفحه {faNum(page)} از {faNum(pages)}
+          </p>
+          <div className="flex gap-2">
+            {page > 1 ? (
+              <Button type="button" variant="outline" size="md" onClick={() => navigate({ page: page - 1 })}>
+                قبلی
+              </Button>
+            ) : null}
+            {page < pages ? (
+              <Button type="button" variant="outline" size="md" onClick={() => navigate({ page: page + 1 })}>
+                بعدی
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
-}
-
-function bySort(sort: Sort) {
-  return (a: BrandRow, b: BrandRow) => {
-    if (sort === "count-asc" || sort === "count-desc") {
-      const diff = a.perfumeCount - b.perfumeCount;
-      if (diff !== 0) return sort === "count-asc" ? diff : -diff;
-    }
-    const byName = a.nameFa.localeCompare(b.nameFa, "fa") || a.nameEn.localeCompare(b.nameEn, "en") || a.slug.localeCompare(b.slug);
-    return sort === "name-desc" ? -byName : byName;
-  };
 }
 
 function BrandCard({

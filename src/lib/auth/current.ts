@@ -1,17 +1,16 @@
 import "server-only";
 import { cache } from "react";
-import { db } from "@/prisma/db";
 import { isAvatarId } from "@/lib/auth/avatars";
 import { displayPhone } from "@/lib/auth/phone";
 import type { PublicUser } from "@/lib/auth/public-user";
 import {
-  clearSessionCookie,
   hashSessionToken,
   newSessionToken,
-  readSessionToken,
   sessionExpiryIso,
   writeSessionCookie,
 } from "@/lib/auth/session";
+import { loadSessionAccount } from "@/lib/auth/session-account";
+import { db } from "@/prisma/db";
 
 export type { PublicUser };
 
@@ -31,32 +30,10 @@ export function toPublic(user: UserRow): PublicUser {
   };
 }
 
-function expired(expiresAt: string) {
-  const time = Date.parse(expiresAt);
-  return Number.isNaN(time) || time <= Date.now();
-}
-
 export const currentUser = cache(async function currentUser() {
-  const token = await readSessionToken();
-  if (!token) return null;
-
-  const tokenHash = hashSessionToken(token);
-  const session = await db.orm.aroma.Session.where((row) => row.tokenHash.eq(tokenHash)).first();
-  if (!session || expired(session.expiresAt)) {
-    if (session) await db.orm.aroma.Session.where((row) => row.id.eq(session.id)).delete();
-    await clearSessionCookie();
-    return null;
-  }
-
-  const user = await db.orm.aroma.User.where((row) => row.id.eq(session.userId))
-    .select("id", "name", "avatarId", "phone", "active")
-    .first();
-  if (!user || !user.active) {
-    await db.orm.aroma.Session.where((row) => row.id.eq(session.id)).delete();
-    await clearSessionCookie();
-    return null;
-  }
-  return toPublic(user);
+  const account = await loadSessionAccount();
+  if (!account) return null;
+  return toPublic(account);
 });
 
 export async function openSession(userId: number) {

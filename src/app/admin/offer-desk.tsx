@@ -67,8 +67,8 @@ export function OfferDesk({
       <Card className="grid gap-4 p-4 sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <h2 className="text-title font-semibold">قیمت‌های فعلی</h2>
-            <p className="mt-1 text-pretty text-label text-muted-foreground">دانلود کن، عددها را عوض کن، بعد همین پایین برگردان.</p>
+            <h2 className="text-title font-semibold">ورود از فایل</h2>
+            <p className="mt-1 text-pretty text-label text-muted-foreground">دانلود کن، قیمت را عوض کن، همین‌جا برگردان.</p>
           </div>
           <a
             href={download}
